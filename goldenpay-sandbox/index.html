@@ -2353,6 +2353,7 @@ function stopTopupScanner(){
     "Activate NFC scanner";
 }
 
+
 // ========================================
 // COMPLETE CONTACTLESS TOPUP
 // ========================================
@@ -2363,6 +2364,10 @@ async function processTopup(trigger){
 
   if(currentPage!=="contactlessTopup" ||
     document.hidden)return;
+
+  if(!["demo_tag","simulation"].includes(trigger)){
+    return;
+  }
 
   if(Date.now()>=activeTopup.expiresAt){
 
@@ -2383,7 +2388,7 @@ async function processTopup(trigger){
   $("simulateTopupButton").disabled = true;
 
   $("topupStatus").textContent =
-    "Processing demo funding";
+    "Processing demo funding...";
 
   $("topupDetails").textContent =
     "Updating your wallet...";
@@ -2435,17 +2440,13 @@ async function processTopup(trigger){
 
 function simulateTopup(){
 
-  if(!activeTopup)return;
-
-  if(!confirm(
-    `Credit ${money(activeTopup.amount)} `+
-    "in fictional funds using a simulated tap?"
-  ))return;
+  if(!activeTopup || topupProcessing)return;
 
   unlockAudio();
 
   processTopup("simulation");
 }
+
 
 // ========================================
 // RECEIVER MODE
