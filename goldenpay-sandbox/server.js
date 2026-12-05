@@ -1,4 +1,5 @@
- const express = require("express");
+
+const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const crypto = require("crypto");
@@ -33,13 +34,26 @@ app.use(rateLimit({
   limit: 150
 }));
 
+// GOLDENPAY SANDBOX
+// All balances and cards are fictional.
+// No real payment networks are connected.
+
 const wallets = new Map();
 const sessions = new Map();
 const payments = new Map();
+const tapPairs = new Map();
 
 const uuid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
+
 const MAX_BALANCE = 100000000;
+const MAX_PAYMENT = 1000000;
+const PAYMENT_DURATION = 300000;
+const TAP_DURATION = 60000;
+
+// ================================
+// HELPERS
+// ================================
 
 function parseAmount(value) {
   if (!/^\d+(\.\d{1,2})?$/.test(String(value))) {
@@ -49,8 +63,10 @@ function parseAmount(value) {
   const amount = Math.round(Number(value) * 100);
 
   return Number.isSafeInteger(amount) &&
-    amount > 0 && amount <= 1000000
-    ? amount : null;
+    amount > 0 &&
+    amount <= MAX_PAYMENT
+    ? amount
+    : null;
 }
 
 function createCard(name, network = "visa") {
@@ -61,7 +77,9 @@ function createCard(name, network = "visa") {
     id: uuid(),
     number: `DEMO ${digits()} ${digits()} ${digits()}`,
     holder: name.toUpperCase(),
-    expiry: `12/${String(new Date().getFullYear() + 4).slice(-2)}`,
+    expiry: `12/${String(
+      new Date().getFullYear() + 4
+    ).slice(-2)}`,
     securityCode: "TEST",
     network,
     status: "active",
@@ -133,6 +151,42 @@ function getStatus(payment) {
   return payment.status;
 }
 
+function getActiveCard(wallet) {
+  return wallet.cards.find(
+    card =>
+      card.id === wallet.activeCardId &&
+      card.status === "active"
+  );
+}
+
+function generatePairingCode() {
+  let code;
+
+  do {
+    code = crypto.randomInt(
+      100000, 1000000
+    ).toString();
+  } while (
+    [...payments.values()].some(
+      payment =>
+        payment.pairingCode === code &&
+        getStatus(payment) === "pending"
+    )
+  );
+
+  return code;
+}
+
+function paymentError(message, status = 400) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+}
+
+// ================================
+// WALLET REGISTRATION
+// ================================
+
 app.post("/api/wallet/create", (req, res) => {
   const name = String(req.body.name || "").trim();
 
@@ -166,6 +220,10 @@ app.post("/api/wallet/create", (req, res) => {
 app.get("/api/wallet", auth, (req, res) => {
   res.json(walletView(req.wallet));
 });
+
+// ================================
+// VIRTUAL CARDS
+// ================================
 
 app.get("/api/cards", auth, (req, res) => {
   res.json({
@@ -294,6 +352,10 @@ app.post("/api/cards/delete", auth, (req, res) => {
   });
 });
 
+// ================================
+// ADD FICTIONAL MONEY
+// ================================
+
 app.post("/api/wallet/topup", auth, (req, res) => {
   const wallet = req.wallet;
   const amount = parseAmount(req.body.amount);
@@ -310,8 +372,6 @@ app.post("/api/wallet/topup", auth, (req, res) => {
     return fail(res, "Enter a valid demo amount.");
   }
 
-  // Only fictional identifiers are accepted.
-  // Real payment card numbers and CVVs are rejected.
   if (
     !/^DEMO \d{4} \d{4} \d{4}$/.test(
       String(number || "")
@@ -359,6 +419,10 @@ app.post("/api/wallet/topup", auth, (req, res) => {
   });
 });
 
+// ================================
+// PAYMENT REQUESTS
+// ================================
+
 app.post("/api/payment/request", auth, async (req, res) => {
   const amount = parseAmount(req.body.amount);
 
@@ -375,20 +439,25 @@ app.post("/api/payment/request", auth, async (req, res) => {
 
   const paymentLink = `${base}/?pay=${id}`;
 
-  const payment = {
-    id,
-    merchantId: req.wallet.id,
-    merchant: req.wallet.name,
-    amount,
-    status: "pending",
-    expiresAt: Date.now() + 300000
-  };
-
   try {
     const qrCode = await QRCode.toDataURL(paymentLink, {
       width: 320,
       margin: 2
     });
+
+    const pairingCode = generatePairingCode();
+
+    const payment = {
+      id,
+      merchantId: req.wallet.id,
+      merchant: req.wallet.name,
+      amount,
+      pairingCode,
+      status: "pending",
+      expiresAt: Date.now() + PAYMENT_DURATION,
+      tapPairId: null,
+      result: null
+    };
 
     payments.set(id, payment);
 
@@ -396,6 +465,7 @@ app.post("/api/payment/request", auth, async (req, res) => {
       id,
       merchant: payment.merchant,
       amount: amount / 100,
+      pairingCode,
       status: "pending",
       expiresAt: payment.expiresAt,
       paymentLink,
@@ -405,7 +475,7 @@ app.post("/api/payment/request", auth, async (req, res) => {
     });
 
   } catch {
-    fail(res, "Could not generate QR code.", 500);
+    fail(res, "Could not generate payment request.", 500);
   }
 });
 
@@ -427,54 +497,55 @@ app.get("/api/payment/:id", auth, (req, res) => {
   });
 });
 
-app.post("/api/payment/confirm", auth, (req, res) => {
-  const payer = req.wallet;
-  const payment = payments.get(req.body.paymentId);
+// ================================
+// SHARED PAYMENT ENGINE
+// ================================
 
+function executePayment(
+  payer,
+  payment,
+  method,
+  authorizedCardId
+) {
   if (!payment) {
-    return fail(res, "Payment not found.", 404);
+    throw paymentError("Payment not found.", 404);
   }
 
   if (getStatus(payment) !== "pending") {
-    return fail(res, "Payment is no longer pending.", 409);
-  }
-
-  if (req.body.confirmed !== true) {
-    return fail(res, "Confirmation required.");
+    throw paymentError(
+      "Payment is no longer pending.",
+      409
+    );
   }
 
   const card = payer.cards.find(
-    c => c.id === payer.activeCardId &&
+    c =>
+      c.id === authorizedCardId &&
       c.status === "active"
   );
 
   if (!card) {
-    return fail(res, "Activate and select a demo card.");
+    throw paymentError(
+      "Activate and select a demo card."
+    );
   }
 
   const merchant = wallets.get(payment.merchantId);
 
   if (!merchant || merchant.id === payer.id) {
-    return fail(res, "Cannot pay your own wallet.");
+    throw paymentError("Cannot pay your own wallet.");
   }
 
   if (payer.balance < payment.amount) {
-    return fail(res, "Insufficient demo balance.");
+    throw paymentError("Insufficient demo balance.");
   }
 
   if (merchant.balance + payment.amount > MAX_BALANCE) {
-    return fail(res, "Recipient wallet limit exceeded.");
+    throw paymentError("Recipient wallet limit exceeded.");
   }
 
-  const method = ["nfc", "qr", "link"].includes(
-    req.body.method
-  ) ? req.body.method : "link";
-
-  // Atomic within this single Node.js process.
-  payment.status = "approved";
-
-  payer.balance -= payment.amount;
-  merchant.balance += payment.amount;
+  // Synchronous transaction prevents duplicate payments
+  // within this single Node.js server process.
 
   const reference = uuid();
 
@@ -497,11 +568,13 @@ app.post("/api/payment/confirm", auth, (req, res) => {
     network: card.network
   });
 
+  payment.status = "approved";
+
+  payer.balance -= payment.amount;
+  merchant.balance += payment.amount;
+
   payer.transactions.unshift(sent);
   merchant.transactions.unshift(received);
-
-  update(payer);
-  update(merchant);
 
   const event = {
     paymentId: payment.id,
@@ -509,29 +582,442 @@ app.post("/api/payment/confirm", auth, (req, res) => {
     status: "approved",
     reference,
     network: card.network,
+    method,
     sandbox: true
   };
 
-  io.to(payer.id).emit("payment:completed", {
-    ...event,
-    role: "payer",
-    receipt: sent
-  });
-
-  io.to(merchant.id).emit("payment:completed", {
-    ...event,
-    role: "merchant",
-    receipt: received
-  });
-
-  res.json({
+  const payerResult = {
     ...event,
     success: true,
     role: "payer",
-    receipt: sent,
+    receipt: sent
+  };
+
+  const merchantResult = {
+    ...event,
+    success: true,
+    role: "merchant",
+    receipt: received
+  };
+
+  payment.result = {
+    payerId: payer.id,
+    payerResult,
+    merchantResult
+  };
+
+  if (payment.tapPairId) {
+    const pair = tapPairs.get(payment.tapPairId);
+
+    if (pair && pair.status === "armed") {
+      pair.status =
+        pair.payerId === payer.id &&
+        method === "nfc_trigger"
+          ? "completed"
+          : "cancelled";
+    }
+  }
+
+  update(payer);
+  update(merchant);
+
+  io.to(payer.id).emit(
+    "payment:completed",
+    payerResult
+  );
+
+  io.to(merchant.id).emit(
+    "payment:completed",
+    merchantResult
+  );
+
+  return {
+    ...payerResult,
     wallet: walletView(payer)
+  };
+}
+
+// ================================
+// STANDARD QR / LINK / NFC PAYMENTS
+// ================================
+
+app.post("/api/payment/confirm", auth, (req, res) => {
+  const payer = req.wallet;
+  const payment = payments.get(req.body.paymentId);
+
+  if (req.body.confirmed !== true) {
+    return fail(res, "Confirmation required.");
+  }
+
+  if (!payment) {
+    return fail(res, "Payment not found.", 404);
+  }
+
+  const pair = tapPairs.get(payment.tapPairId);
+
+  if (
+    pair &&
+    pair.status === "armed" &&
+    Date.now() < pair.expiresAt
+  ) {
+    return fail(
+      res,
+      "Cancel the active tap authorization first.",
+      409
+    );
+  }
+
+  const method = ["nfc", "qr", "link"].includes(
+    req.body.method
+  ) ? req.body.method : "link";
+
+  try {
+    const result = executePayment(
+      payer,
+      payment,
+      method,
+      payer.activeCardId
+    );
+
+    res.json(result);
+
+  } catch (error) {
+    fail(res, error.message, error.status || 500);
+  }
+});
+
+// ================================
+// GOLDENPAY TAP V5
+// ================================
+
+// NFC detection is only a trigger.
+// It does not identify the other phone.
+// Both wallets must be paired beforehand.
+
+const tapLimiter = rateLimit({
+  windowMs: 60000,
+  limit: 20
+});
+
+function findTapPayment(body) {
+  if (body.paymentId) {
+    return payments.get(body.paymentId);
+  }
+
+  const code = String(
+    body.pairingCode || body.code || ""
+  ).trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    return null;
+  }
+
+  return [...payments.values()].find(
+    payment =>
+      payment.pairingCode === code &&
+      getStatus(payment) === "pending"
+  );
+}
+
+function getPairStatus(pair) {
+  if (
+    pair.status === "armed" &&
+    Date.now() >= pair.expiresAt
+  ) {
+    pair.status = "expired";
+  }
+
+  const payment = payments.get(pair.paymentId);
+
+  if (
+    pair.status === "armed" &&
+    (!payment || getStatus(payment) !== "pending")
+  ) {
+    pair.status = "cancelled";
+  }
+
+  return pair.status;
+}
+
+function pairView(pair) {
+  const payment = payments.get(pair.paymentId);
+
+  return {
+    success: true,
+    pairId: pair.id,
+    paymentId: pair.paymentId,
+    payer: pair.payerName,
+    merchant: payment?.merchant || "Receiver",
+    amount: pair.amount / 100,
+    status: getPairStatus(pair),
+    expiresAt: pair.expiresAt,
+    sandbox: true
+  };
+}
+
+function notifyPair(pair, eventName) {
+  const data = pairView(pair);
+
+  io.to(pair.payerId).emit(eventName, data);
+  io.to(pair.merchantId).emit(eventName, data);
+}
+
+// Look up receiver before authorizing.
+
+app.post("/api/tap/lookup", auth, tapLimiter, (req, res) => {
+  const payment = findTapPayment(req.body);
+
+  if (!payment || getStatus(payment) !== "pending") {
+    return fail(res, "Payment request not found.", 404);
+  }
+
+  if (payment.merchantId === req.wallet.id) {
+    return fail(res, "Cannot pay your own wallet.");
+  }
+
+  res.json({
+    id: payment.id,
+    merchant: payment.merchant,
+    amount: payment.amount / 100,
+    expiresAt: payment.expiresAt,
+    sandbox: true
   });
 });
+
+// Pair the payer and receiver.
+// Both entered amounts must match exactly.
+
+app.post("/api/tap/pair", auth, tapLimiter, (req, res) => {
+  const payer = req.wallet;
+  const amount = parseAmount(req.body.amount);
+  const payment = findTapPayment(req.body);
+
+  if (!payment || getStatus(payment) !== "pending") {
+    return fail(res, "Payment request unavailable.", 404);
+  }
+
+  if (payment.merchantId === payer.id) {
+    return fail(res, "Cannot pay your own wallet.");
+  }
+
+  if (!amount || amount !== payment.amount) {
+    return fail(
+      res,
+      "The payer and receiver amounts must match."
+    );
+  }
+
+  if (req.body.confirmed !== true) {
+    return fail(res, "Payment authorization required.");
+  }
+
+  if (payer.balance < amount) {
+    return fail(res, "Insufficient demo balance.");
+  }
+
+  const card = getActiveCard(payer);
+
+  if (!card) {
+    return fail(res, "Activate a demo card first.");
+  }
+
+  const merchant = wallets.get(payment.merchantId);
+
+  if (!merchant) {
+    return fail(res, "Receiver unavailable.", 404);
+  }
+
+  if (merchant.balance + amount > MAX_BALANCE) {
+    return fail(res, "Receiver wallet limit exceeded.");
+  }
+
+  const existing = tapPairs.get(payment.tapPairId);
+
+  if (existing && getPairStatus(existing) === "armed") {
+    if (existing.payerId === payer.id) {
+      return res.json(pairView(existing));
+    }
+
+    return fail(
+      res,
+      "Receiver already paired with another wallet.",
+      409
+    );
+  }
+
+  // Cancel older armed authorizations for this payer.
+
+  for (const pair of tapPairs.values()) {
+    if (
+      pair.payerId === payer.id &&
+      getPairStatus(pair) === "armed"
+    ) {
+      pair.status = "cancelled";
+      notifyPair(pair, "tap:cancelled");
+    }
+  }
+
+  const pair = {
+    id: uuid(),
+    payerId: payer.id,
+    payerName: payer.name,
+    merchantId: merchant.id,
+    paymentId: payment.id,
+    cardId: card.id,
+    amount,
+    status: "armed",
+    createdAt: Date.now(),
+    expiresAt: Math.min(
+      payment.expiresAt,
+      Date.now() + TAP_DURATION
+    )
+  };
+
+  tapPairs.set(pair.id, pair);
+  payment.tapPairId = pair.id;
+
+  notifyPair(pair, "tap:paired");
+
+  res.json(pairView(pair));
+});
+
+// Get pairing status.
+
+app.get("/api/tap/status/:id", auth, (req, res) => {
+  const pair = tapPairs.get(req.params.id);
+
+  if (
+    !pair ||
+    ![pair.payerId, pair.merchantId].includes(req.wallet.id)
+  ) {
+    return fail(res, "Pairing not found.", 404);
+  }
+
+  res.json(pairView(pair));
+});
+
+// Cancel an authorized tap payment.
+
+app.post("/api/tap/cancel", auth, (req, res) => {
+  const pair = tapPairs.get(req.body.pairId);
+
+  if (
+    !pair ||
+    ![pair.payerId, pair.merchantId].includes(req.wallet.id)
+  ) {
+    return fail(res, "Pairing not found.", 404);
+  }
+
+  if (getPairStatus(pair) === "armed") {
+    pair.status = "cancelled";
+    notifyPair(pair, "tap:cancelled");
+  }
+
+  res.json(pairView(pair));
+});
+
+// ================================
+// NFC DETECTION TRIGGER
+// ================================
+
+// The frontend calls this endpoint after:
+// 1. NFC reading event
+// 2. NFC readingerror event
+// 3. Explicit simulated tap fallback
+//
+// Only previously authorized fictional transfers
+// can be executed.
+
+app.post("/api/tap/detect", auth, (req, res) => {
+  const payer = req.wallet;
+  const pair = tapPairs.get(req.body.pairId);
+
+  if (!pair || pair.payerId !== payer.id) {
+    return fail(res, "Invalid payment pairing.", 404);
+  }
+
+  const payment = payments.get(pair.paymentId);
+
+  if (!payment) {
+    return fail(res, "Payment request unavailable.", 404);
+  }
+
+  // Safe retry if the original response was interrupted.
+
+  if (
+    pair.status === "completed" &&
+    payment.result?.payerId === payer.id
+  ) {
+    return res.json({
+      ...payment.result.payerResult,
+      wallet: walletView(payer),
+      alreadyCompleted: true
+    });
+  }
+
+  if (getPairStatus(pair) !== "armed") {
+    return fail(
+      res,
+      "Authorization expired or cancelled.",
+      409
+    );
+  }
+
+  if (payment.tapPairId !== pair.id) {
+    return fail(res, "Pairing no longer active.", 409);
+  }
+
+  if (pair.amount !== payment.amount) {
+    return fail(res, "Payment amount mismatch.");
+  }
+
+  const trigger = req.body.trigger;
+
+  if (![
+    "reading",
+    "readingerror",
+    "simulation"
+  ].includes(trigger)) {
+    return fail(res, "Invalid demo payment trigger.");
+  }
+
+  try {
+    const result = executePayment(
+      payer,
+      payment,
+      "nfc_trigger",
+      pair.cardId
+    );
+
+    pair.status = "completed";
+    pair.trigger = trigger;
+    pair.completedAt = Date.now();
+
+    notifyPair(pair, "tap:completed");
+
+    res.json({
+      ...result,
+      trigger,
+      experimental: true,
+      proximityVerified: false
+    });
+
+  } catch (error) {
+    pair.status = "cancelled";
+
+    notifyPair(pair, "tap:cancelled");
+
+    fail(
+      res,
+      error.message,
+      error.status || 500
+    );
+  }
+});
+
+// ================================
+// CANCEL PAYMENT REQUEST
+// ================================
 
 app.post("/api/payment/cancel", auth, (req, res) => {
   const payment = payments.get(req.body.paymentId);
@@ -546,18 +1032,35 @@ app.post("/api/payment/cancel", auth, (req, res) => {
 
   payment.status = "cancelled";
 
-  res.json({ success: true });
+  const pair = tapPairs.get(payment.tapPairId);
+
+  if (pair && pair.status === "armed") {
+    pair.status = "cancelled";
+    notifyPair(pair, "tap:cancelled");
+  }
+
+  res.json({
+    success: true
+  });
 });
+
+// ================================
+// LIVE SOCKET CONNECTION
+// ================================
 
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
-  const wallet = wallets.get(sessions.get(token));
+
+  const wallet = wallets.get(
+    sessions.get(token)
+  );
 
   if (!wallet) {
     return next(new Error("Unauthorized"));
   }
 
   socket.walletId = wallet.id;
+
   next();
 });
 
@@ -567,44 +1070,135 @@ io.on("connection", socket => {
   const wallet = wallets.get(socket.walletId);
 
   if (wallet) {
-    socket.emit("wallet:update", walletView(wallet));
+    socket.emit(
+      "wallet:update",
+      walletView(wallet)
+    );
+  }
+
+  for (const pair of tapPairs.values()) {
+    if (
+      getPairStatus(pair) === "armed" &&
+      [
+        pair.payerId,
+        pair.merchantId
+      ].includes(socket.walletId)
+    ) {
+      socket.emit(
+        "tap:paired",
+        pairView(pair)
+      );
+    }
   }
 });
+
+// ================================
+// TRANSACTION HISTORY
+// ================================
 
 app.get("/api/transactions", auth, (req, res) => {
   res.json(req.wallet.transactions);
 });
 
+// ================================
+// SERVER HEALTH
+// ================================
+
 app.get("/health", (req, res) => {
   res.json({
     status: "online",
-    version: "4.0.0",
+    version: "5.0.0",
     service: "GoldenPay Sandbox",
-    realPayments: false
+    realPayments: false,
+    experimentalNFC: true,
+    features: {
+      virtualCards: true,
+      demoTopup: true,
+      qrPayments: true,
+      paymentLinks: true,
+      tapPairing: true,
+      nfcDetectionTrigger: true,
+      liveWalletUpdates: true
+    }
   });
 });
 
+// ================================
+// FRONTEND
+// ================================
+
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(
+    path.join(__dirname, "index.html")
+  );
 });
+
+// ================================
+// ERROR HANDLING
+// ================================
 
 app.use((err, req, res, next) => {
   console.error(err.message);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
   fail(res, "Unexpected server error.", 500);
 });
+
+// ================================
+// AUTOMATIC CLEANUP
+// ================================
 
 setInterval(() => {
   for (const [id, payment] of payments) {
     getStatus(payment);
 
-    if (Date.now() - payment.expiresAt > 86400000) {
+    if (
+      Date.now() - payment.expiresAt > 86400000
+    ) {
       payments.delete(id);
     }
   }
-}, 60000).unref();
+
+  for (const [id, pair] of tapPairs) {
+    const previous = pair.status;
+    const current = getPairStatus(pair);
+
+    if (
+      previous === "armed" &&
+      current !== "armed"
+    ) {
+      notifyPair(pair, "tap:cancelled");
+    }
+
+    if (
+      Date.now() - pair.expiresAt > 86400000
+    ) {
+      tapPairs.delete(id);
+    }
+  }
+}, 5000).unref();
+
+// ================================
+// START GOLDENPAY
+// ================================
 
 server.listen(
   process.env.PORT || 3000,
   "0.0.0.0",
-  () => console.log("GoldenPay v4.0 online")
+  () => {
+    console.log(
+      "GoldenPay Sandbox v5.0 online"
+    );
+
+    console.log(
+      "Experimental NFC trigger enabled"
+    );
+
+    console.log(
+      "Fictional payments only"
+    );
+  }
 );
