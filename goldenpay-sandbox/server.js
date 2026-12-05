@@ -1,4 +1,4 @@
-const express = require("express");
+ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const crypto = require("crypto");
@@ -23,7 +23,7 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:"],
       connectSrc: ["'self'"],
-      mediaSrc: ["'self'", "data:", "blob:"]
+      mediaSrc: ["'self'", "blob:", "data:"]
     }
   }
 }));
@@ -37,27 +37,23 @@ const wallets = new Map();
 const sessions = new Map();
 const payments = new Map();
 
-const MAX_BALANCE = 100000000;
 const uuid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
+const MAX_BALANCE = 100000000;
 
 function parseAmount(value) {
-  const text = String(value ?? "");
-
-  if (!/^\d+(\.\d{1,2})?$/.test(text)) {
+  if (!/^\d+(\.\d{1,2})?$/.test(String(value))) {
     return null;
   }
 
-  const amount = Math.round(Number(text) * 100);
+  const amount = Math.round(Number(value) * 100);
 
   return Number.isSafeInteger(amount) &&
-    amount > 0 &&
-    amount <= 1000000
-    ? amount
-    : null;
+    amount > 0 && amount <= 1000000
+    ? amount : null;
 }
 
-function demoCard(name) {
+function createCard(name, network = "visa") {
   const digits = () =>
     crypto.randomInt(1000, 10000).toString();
 
@@ -67,9 +63,11 @@ function demoCard(name) {
     holder: name.toUpperCase(),
     expiry: `12/${String(new Date().getFullYear() + 4).slice(-2)}`,
     securityCode: "TEST",
-    network: "GoldenPay",
+    network,
     status: "active",
-    virtual: true
+    virtual: true,
+    sandbox: true,
+    createdAt: now()
   };
 }
 
@@ -78,11 +76,10 @@ function walletView(wallet) {
     id: wallet.id,
     name: wallet.name,
     balance: wallet.balance / 100,
-    card: wallet.card,
-    cardId: wallet.card.id,
+    cards: wallet.cards,
+    activeCardId: wallet.activeCardId,
     transactions: wallet.transactions.slice(0, 100),
     currency: "DEMO USD",
-    createdAt: wallet.createdAt,
     sandbox: true
   };
 }
@@ -95,12 +92,23 @@ function auth(req, res, next) {
 
   if (!wallet) {
     return res.status(401).json({
-      error: "Please register or sign in again."
+      error: "Wallet session expired."
     });
   }
 
   req.wallet = wallet;
   next();
+}
+
+function fail(res, error, status = 400) {
+  return res.status(status).json({ error });
+}
+
+function update(wallet) {
+  io.to(wallet.id).emit(
+    "wallet:update",
+    walletView(wallet)
+  );
 }
 
 function receipt(data) {
@@ -114,14 +122,7 @@ function receipt(data) {
   };
 }
 
-function updateWallet(wallet) {
-  io.to(wallet.id).emit(
-    "wallet:update",
-    walletView(wallet)
-  );
-}
-
-function paymentStatus(payment) {
+function getStatus(payment) {
   if (
     payment.status === "pending" &&
     Date.now() >= payment.expiresAt
@@ -136,16 +137,17 @@ app.post("/api/wallet/create", (req, res) => {
   const name = String(req.body.name || "").trim();
 
   if (!name || name.length > 40) {
-    return res.status(400).json({
-      error: "Enter a name between 1 and 40 characters."
-    });
+    return fail(res, "Enter a valid name.");
   }
+
+  const card = createCard(name);
 
   const wallet = {
     id: uuid(),
     name,
     balance: 0,
-    card: demoCard(name),
+    cards: [card],
+    activeCardId: card.id,
     transactions: [],
     createdAt: now()
   };
@@ -165,49 +167,174 @@ app.get("/api/wallet", auth, (req, res) => {
   res.json(walletView(req.wallet));
 });
 
-app.get("/api/card", auth, (req, res) => {
-  res.json(req.wallet.card);
-});
-
-app.get("/api/transactions", auth, (req, res) => {
-  res.json(req.wallet.transactions);
-});
-
-app.get("/api/topup/card", auth, (req, res) => {
+app.get("/api/cards", auth, (req, res) => {
   res.json({
-    id: "goldenpay-test-funding",
-    number: "DEMO 0000 0000 0001",
-    holder: req.wallet.name.toUpperCase(),
-    expiry: "12/99",
-    securityCode: "TEST",
-    network: "Sandbox Funding",
-    realCard: false
+    cards: req.wallet.cards,
+    activeCardId: req.wallet.activeCardId
+  });
+});
+
+app.post("/api/cards/create", auth, (req, res) => {
+  const wallet = req.wallet;
+  const network = req.body.network;
+
+  if (!["visa", "mastercard"].includes(network)) {
+    return fail(res, "Invalid demo card network.");
+  }
+
+  if (wallet.cards.length >= 10) {
+    return fail(res, "Maximum 10 demo cards.");
+  }
+
+  const card = createCard(wallet.name, network);
+
+  wallet.cards.push(card);
+
+  if (!wallet.activeCardId) {
+    wallet.activeCardId = card.id;
+  }
+
+  update(wallet);
+
+  res.json({
+    success: true,
+    card,
+    wallet: walletView(wallet)
+  });
+});
+
+app.post("/api/cards/status", auth, (req, res) => {
+  const wallet = req.wallet;
+
+  const card = wallet.cards.find(
+    c => c.id === req.body.cardId
+  );
+
+  if (!card) {
+    return fail(res, "Card not found.", 404);
+  }
+
+  if (!["active", "inactive"].includes(req.body.status)) {
+    return fail(res, "Invalid card status.");
+  }
+
+  card.status = req.body.status;
+
+  if (
+    card.status === "inactive" &&
+    wallet.activeCardId === card.id
+  ) {
+    wallet.activeCardId =
+      wallet.cards.find(c => c.status === "active")?.id
+      || null;
+  }
+
+  if (
+    card.status === "active" &&
+    !wallet.activeCardId
+  ) {
+    wallet.activeCardId = card.id;
+  }
+
+  update(wallet);
+
+  res.json({
+    success: true,
+    wallet: walletView(wallet)
+  });
+});
+
+app.post("/api/cards/select", auth, (req, res) => {
+  const wallet = req.wallet;
+
+  const card = wallet.cards.find(
+    c => c.id === req.body.cardId
+  );
+
+  if (!card || card.status !== "active") {
+    return fail(res, "Select an active demo card.");
+  }
+
+  wallet.activeCardId = card.id;
+
+  update(wallet);
+
+  res.json({
+    success: true,
+    wallet: walletView(wallet)
+  });
+});
+
+app.post("/api/cards/delete", auth, (req, res) => {
+  const wallet = req.wallet;
+
+  const card = wallet.cards.find(
+    c => c.id === req.body.cardId
+  );
+
+  if (!card) {
+    return fail(res, "Card not found.", 404);
+  }
+
+  wallet.cards = wallet.cards.filter(
+    c => c.id !== card.id
+  );
+
+  if (wallet.activeCardId === card.id) {
+    wallet.activeCardId =
+      wallet.cards.find(c => c.status === "active")?.id
+      || null;
+  }
+
+  update(wallet);
+
+  res.json({
+    success: true,
+    wallet: walletView(wallet)
   });
 });
 
 app.post("/api/wallet/topup", auth, (req, res) => {
-  const amount = parseAmount(req.body.amount);
   const wallet = req.wallet;
+  const amount = parseAmount(req.body.amount);
+
+  const {
+    number,
+    holder,
+    expiry,
+    securityCode,
+    network
+  } = req.body.card || {};
 
   if (!amount) {
-    return res.status(400).json({
-      error: "Enter a valid demo amount."
-    });
+    return fail(res, "Enter a valid demo amount.");
   }
 
+  // Only fictional identifiers are accepted.
+  // Real payment card numbers and CVVs are rejected.
   if (
-    req.body.fundingSource !== "goldenpay-test-funding" ||
-    req.body.confirmed !== true
+    !/^DEMO \d{4} \d{4} \d{4}$/.test(
+      String(number || "")
+    ) ||
+    securityCode !== "TEST" ||
+    expiry !== "12/99" ||
+    !["visa", "mastercard"].includes(network) ||
+    typeof holder !== "string" ||
+    !holder.trim() ||
+    holder.length > 40
   ) {
-    return res.status(400).json({
-      error: "Confirm the sandbox funding card."
-    });
+    return fail(
+      res,
+      "Use fictional DEMO card details only."
+    );
+  }
+
+  if (req.body.confirmed !== true) {
+    return fail(res, "Confirmation required.");
   }
 
   if (wallet.balance + amount > MAX_BALANCE) {
-    return res.status(400).json({
-      error: "Wallet limit exceeded."
-    });
+    return fail(res, "Wallet limit exceeded.");
   }
 
   wallet.balance += amount;
@@ -216,13 +343,14 @@ app.post("/api/wallet/topup", auth, (req, res) => {
     reference: uuid(),
     type: "topup",
     amount: amount / 100,
-    sender: "Sandbox Funding Card",
-    description: "Demo wallet funding",
-    method: "demo_card"
+    sender: "Sandbox funding",
+    method: "demo_card",
+    network
   });
 
   wallet.transactions.unshift(tx);
-  updateWallet(wallet);
+
+  update(wallet);
 
   res.json({
     success: true,
@@ -235,9 +363,7 @@ app.post("/api/payment/request", auth, async (req, res) => {
   const amount = parseAmount(req.body.amount);
 
   if (!amount) {
-    return res.status(400).json({
-      error: "Enter a valid payment amount."
-    });
+    return fail(res, "Enter a valid amount.");
   }
 
   const id = uuid();
@@ -255,8 +381,7 @@ app.post("/api/payment/request", auth, async (req, res) => {
     merchant: req.wallet.name,
     amount,
     status: "pending",
-    expiresAt: Date.now() + 300000,
-    createdAt: now()
+    expiresAt: Date.now() + 300000
   };
 
   try {
@@ -269,20 +394,18 @@ app.post("/api/payment/request", auth, async (req, res) => {
 
     res.json({
       id,
-      amount: amount / 100,
       merchant: payment.merchant,
-      status: payment.status,
+      amount: amount / 100,
+      status: "pending",
+      expiresAt: payment.expiresAt,
       paymentLink,
       payload: `GOLDENPAY-DEMO:${id}`,
       qrCode,
-      expiresAt: payment.expiresAt,
       sandbox: true
     });
 
   } catch {
-    res.status(500).json({
-      error: "Could not create payment request."
-    });
+    fail(res, "Could not generate QR code.", 500);
   }
 });
 
@@ -290,16 +413,14 @@ app.get("/api/payment/:id", auth, (req, res) => {
   const payment = payments.get(req.params.id);
 
   if (!payment) {
-    return res.status(404).json({
-      error: "Payment not found."
-    });
+    return fail(res, "Payment not found.", 404);
   }
 
   res.json({
     id: payment.id,
     merchant: payment.merchant,
     amount: payment.amount / 100,
-    status: paymentStatus(payment),
+    status: getStatus(payment),
     expiresAt: payment.expiresAt,
     ownPayment: payment.merchantId === req.wallet.id,
     sandbox: true
@@ -307,116 +428,107 @@ app.get("/api/payment/:id", auth, (req, res) => {
 });
 
 app.post("/api/payment/confirm", auth, (req, res) => {
-  const payment = payments.get(req.body.paymentId);
   const payer = req.wallet;
+  const payment = payments.get(req.body.paymentId);
 
   if (!payment) {
-    return res.status(404).json({
-      error: "Payment not found."
-    });
+    return fail(res, "Payment not found.", 404);
   }
 
-  if (paymentStatus(payment) !== "pending") {
-    return res.status(409).json({
-      error: "Payment is no longer pending."
-    });
+  if (getStatus(payment) !== "pending") {
+    return fail(res, "Payment is no longer pending.", 409);
   }
 
   if (req.body.confirmed !== true) {
-    return res.status(400).json({
-      error: "Payment confirmation required."
-    });
+    return fail(res, "Confirmation required.");
+  }
+
+  const card = payer.cards.find(
+    c => c.id === payer.activeCardId &&
+      c.status === "active"
+  );
+
+  if (!card) {
+    return fail(res, "Activate and select a demo card.");
   }
 
   const merchant = wallets.get(payment.merchantId);
 
   if (!merchant || merchant.id === payer.id) {
-    return res.status(400).json({
-      error: "You cannot pay your own wallet."
-    });
+    return fail(res, "Cannot pay your own wallet.");
   }
 
   if (payer.balance < payment.amount) {
-    return res.status(400).json({
-      error: "Insufficient demo balance."
-    });
+    return fail(res, "Insufficient demo balance.");
   }
 
   if (merchant.balance + payment.amount > MAX_BALANCE) {
-    return res.status(400).json({
-      error: "Recipient wallet limit exceeded."
-    });
+    return fail(res, "Recipient wallet limit exceeded.");
   }
 
-  const method = ["nfc", "qr", "link"].includes(req.body.method)
-    ? req.body.method
-    : "link";
+  const method = ["nfc", "qr", "link"].includes(
+    req.body.method
+  ) ? req.body.method : "link";
 
-  // No asynchronous operations between validation and settlement.
+  // Atomic within this single Node.js process.
   payment.status = "approved";
-  payment.payerId = payer.id;
-  payment.completedAt = now();
 
   payer.balance -= payment.amount;
   merchant.balance += payment.amount;
 
   const reference = uuid();
 
-  const sentReceipt = receipt({
+  const sent = receipt({
     reference,
     type: "sent",
     amount: payment.amount / 100,
     recipient: merchant.name,
     method,
-    description: "Demo payment sent"
+    network: card.network,
+    cardLast4: card.number.slice(-4)
   });
 
-  const receivedReceipt = receipt({
+  const received = receipt({
     reference,
     type: "received",
     amount: payment.amount / 100,
     sender: payer.name,
     method,
-    description: "Demo payment received"
+    network: card.network
   });
 
-  payer.transactions.unshift(sentReceipt);
-  merchant.transactions.unshift(receivedReceipt);
+  payer.transactions.unshift(sent);
+  merchant.transactions.unshift(received);
 
-  updateWallet(payer);
-  updateWallet(merchant);
+  update(payer);
+  update(merchant);
 
-  const confirmation = {
+  const event = {
     paymentId: payment.id,
-    status: "approved",
     amount: payment.amount / 100,
+    status: "approved",
     reference,
-    currency: "DEMO USD",
-    sandbox: true,
-    feedback: {
-      voice: "Payment successful",
-      vibration: [100, 70, 180],
-      sound: "approved",
-      animation: "success"
-    }
+    network: card.network,
+    sandbox: true
   };
 
-  io.to(merchant.id).emit("payment:completed", {
-    ...confirmation,
-    role: "merchant",
-    receipt: receivedReceipt
+  io.to(payer.id).emit("payment:completed", {
+    ...event,
+    role: "payer",
+    receipt: sent
   });
 
-  io.to(payer.id).emit("payment:completed", {
-    ...confirmation,
-    role: "payer",
-    receipt: sentReceipt
+  io.to(merchant.id).emit("payment:completed", {
+    ...event,
+    role: "merchant",
+    receipt: received
   });
 
   res.json({
+    ...event,
     success: true,
-    ...confirmation,
-    receipt: sentReceipt,
+    role: "payer",
+    receipt: sent,
     wallet: walletView(payer)
   });
 });
@@ -425,15 +537,11 @@ app.post("/api/payment/cancel", auth, (req, res) => {
   const payment = payments.get(req.body.paymentId);
 
   if (!payment || payment.merchantId !== req.wallet.id) {
-    return res.status(404).json({
-      error: "Payment not found."
-    });
+    return fail(res, "Payment not found.", 404);
   }
 
-  if (paymentStatus(payment) !== "pending") {
-    return res.status(409).json({
-      error: "Payment is no longer pending."
-    });
+  if (getStatus(payment) !== "pending") {
+    return fail(res, "Payment is no longer pending.", 409);
   }
 
   payment.status = "cancelled";
@@ -463,11 +571,15 @@ io.on("connection", socket => {
   }
 });
 
+app.get("/api/transactions", auth, (req, res) => {
+  res.json(req.wallet.transactions);
+});
+
 app.get("/health", (req, res) => {
   res.json({
     status: "online",
+    version: "4.0.0",
     service: "GoldenPay Sandbox",
-    version: "3.0.0",
     realPayments: false
   });
 });
@@ -478,15 +590,12 @@ app.get("/", (req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err.message);
-
-  res.status(500).json({
-    error: "Unexpected server error."
-  });
+  fail(res, "Unexpected server error.", 500);
 });
 
 setInterval(() => {
   for (const [id, payment] of payments) {
-    paymentStatus(payment);
+    getStatus(payment);
 
     if (Date.now() - payment.expiresAt > 86400000) {
       payments.delete(id);
@@ -494,8 +603,8 @@ setInterval(() => {
   }
 }, 60000).unref();
 
-const PORT = process.env.PORT || 3000;
-
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`GoldenPay v3.0 running on port ${PORT}`);
-});
+server.listen(
+  process.env.PORT || 3000,
+  "0.0.0.0",
+  () => console.log("GoldenPay v4.0 online")
+);
