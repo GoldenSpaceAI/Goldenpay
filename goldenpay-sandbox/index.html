@@ -2628,6 +2628,7 @@ async function loadRequests(){
   }
 }
 
+
 // ========================================
 // CONTACTLESS PAYMENTS
 // ========================================
@@ -2699,10 +2700,10 @@ function startContactless(){
         result.merchant;
 
       $("scanStatus").textContent =
-        "Ready to tap";
+        "Ready for demo payment";
 
       $("scanDetails").textContent =
-        "Activate the scanner or simulate a demo tap.";
+        "Receiver matched. Scan a demo tag or simulate a tap.";
 
       clearInterval(tapTimer);
 
@@ -2723,7 +2724,9 @@ function updateTapCountdown(){
 
   if(!activeTap)return;
 
-  const seconds = secondsRemaining(activeTap.expiresAt);
+  const seconds = secondsRemaining(
+    activeTap.expiresAt
+  );
 
   $("tapCountdown").textContent =
     `Expires in ${formatCountdown(seconds)}`;
@@ -2787,7 +2790,7 @@ async function scanNFC(){
 
   if(!supportsNFC()){
 
-    toast("Web NFC requires a supported Android browser and HTTPS.");
+    toast("Web NFC requires Android Chrome and HTTPS.");
 
     return;
   }
@@ -2809,44 +2812,55 @@ async function scanNFC(){
 
     reader.addEventListener("reading",event=>{
 
-      if(scanner!==controller || !activeTap)return;
+      if(scanner!==controller ||
+        !activeTap ||
+        tapProcessing)return;
 
       if(!isDemoTag(event)){
 
         $("scanStatus").textContent =
-          "Unsupported tag";
+          "NFC tag detected";
 
         $("scanDetails").textContent =
-          "Use a programmed GoldenPay demo tag.";
+          "Use a demo tag or press Simulate demo tap.";
 
         return;
       }
+
+      $("scanStatus").textContent =
+        "Demo tag detected";
 
       processTap("demo_tag");
     });
 
     reader.addEventListener("readingerror",()=>{
 
-      if(scanner!==controller)return;
+      if(scanner!==controller ||
+        !activeTap ||
+        tapProcessing)return;
 
       $("scanStatus").textContent =
-        "Unreadable NFC tag";
+        "NFC signal detected";
 
       $("scanDetails").textContent =
-        "Use a programmed demo tag or simulation.";
+        "Press Simulate demo tap to complete the fictional payment.";
+
+      $("simulateButton").disabled = false;
     });
 
-    await reader.scan({signal:controller.signal});
+    await reader.scan({
+      signal:controller.signal
+    });
 
     if(scanner!==controller)return;
 
     $("scanOrb").classList.add("scanning");
 
     $("scanStatus").textContent =
-      "NFC active";
+      "Ready for demo tap";
 
     $("scanDetails").textContent =
-      "Waiting for a GoldenPay demo tag.";
+      "Waiting for NFC. Receiver already matched.";
 
     $("scanButton").disabled = true;
 
@@ -2863,7 +2877,7 @@ async function scanNFC(){
         "NFC unavailable";
 
       $("scanDetails").textContent =
-        error.message;
+        "You can still simulate the fictional payment.";
 
       toast(error.message);
     }
@@ -2890,7 +2904,12 @@ async function processTap(trigger){
 
   if(!activeTap || tapProcessing)return;
 
-  if(currentPage!=="pay" || document.hidden)return;
+  if(currentPage!=="pay" ||
+    document.hidden)return;
+
+  if(!["demo_tag","simulation"].includes(trigger)){
+    return;
+  }
 
   if(Date.now()>=activeTap.expiresAt){
 
@@ -2911,7 +2930,7 @@ async function processTap(trigger){
   $("simulateButton").disabled = true;
 
   $("scanStatus").textContent =
-    "Processing payment";
+    "Processing demo payment";
 
   $("scanDetails").textContent =
     "Updating fictional balances...";
@@ -2963,9 +2982,7 @@ async function processTap(trigger){
 
 function simulateTap(){
 
-  if(!activeTap)return;
-
-  if(!confirm("Complete this fictional payment?"))return;
+  if(!activeTap || tapProcessing)return;
 
   unlockAudio();
 
