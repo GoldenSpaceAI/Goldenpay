@@ -3,531 +3,437 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101114">
-<title>GoldenPay — Sandbox</title>
-
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<title>GoldenPay Sandbox</title>
 
 <style>
-*{box-sizing:border-box}
-
-:root{
-  --bg:#101114;
-  --panel:#1b1d22;
-  --gold:#e9c77d;
-  --muted:#a1a3ac;
-  --green:#38d98a;
-  --border:#303238;
-  --red:#ff8181;
-}
-
-body{
-  margin:0;
-  background:var(--bg);
-  color:white;
-  font-family:system-ui,-apple-system,sans-serif;
-}
-
-.app{
-  max-width:520px;
-  margin:auto;
-  padding:24px 20px 110px;
-  min-height:100dvh;
+* {
+  box-sizing: border-box;
 }
-
-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:28px;
-}
-
-.logo{
-  font-size:29px;
-  font-weight:800;
-  letter-spacing:-1.4px;
-}
-
-.gold{color:var(--gold)}
-.green{color:var(--green)}
-.hidden{display:none!important}
-.center{text-align:center}
 
-.muted{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
+:root {
+  --bg: #101114;
+  --panel: #1b1d22;
+  --gold: #e9c77d;
+  --muted: #a1a3ac;
+  --green: #38d98a;
+  --border: #303238;
+  --red: #ff8181;
 }
 
-h1{
-  font-size:30px;
-  letter-spacing:-1px;
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
-h2{font-size:19px}
-
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:23px;
-  padding:20px;
-  margin:15px 0;
+.app {
+  max-width: 500px;
+  margin: auto;
+  padding: 24px 20px 110px;
+  min-height: 100dvh;
 }
 
-.hero{
-  background:linear-gradient(135deg,#382f20,#1b1d22 75%);
-  border-color:#645333;
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
 }
 
-button,input,select{
-  font:inherit;
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1px;
 }
 
-button{
-  width:100%;
-  padding:14px;
-  border:0;
-  border-radius:14px;
-  font-weight:650;
-  cursor:pointer;
-  margin-top:10px;
-  transition:transform .15s,opacity .15s;
+.gold {
+  color: var(--gold);
 }
-
-button:active{transform:scale(.97)}
-button:disabled{opacity:.45;cursor:not-allowed}
 
-.primary{
-  background:var(--gold);
-  color:#211b10;
+.green {
+  color: var(--green);
 }
 
-.secondary{
-  background:#303238;
-  color:white;
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.danger{
-  background:#40252a;
-  color:var(--red);
+.hidden {
+  display: none !important;
 }
 
-input,select{
-  width:100%;
-  padding:15px;
-  margin:9px 0;
-  background:#111216;
-  color:white;
-  border:1px solid var(--border);
-  border-radius:13px;
-  outline:none;
+h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
 }
 
-input:focus,select:focus{
-  border-color:var(--gold);
+h2 {
+  font-size: 19px;
 }
 
-label{
-  color:var(--muted);
-  font-size:13px;
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px;
+  margin: 15px 0;
 }
 
-.row{
-  display:flex;
-  gap:10px;
-  align-items:center;
+button,
+input,
+select {
+  font: inherit;
 }
 
-.row>*{
-  flex:1;
-  min-width:0;
+button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 13px;
+  padding: 14px;
+  font-weight: 650;
+  width: 100%;
+  margin-top: 9px;
+  transition: transform .15s;
 }
 
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
+button:active {
+  transform: scale(.97);
 }
 
-.balance{
-  font-size:44px;
-  font-weight:750;
-  letter-spacing:-2px;
-  margin:16px 0;
-  overflow-wrap:anywhere;
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }
 
-.action{
-  background:var(--panel);
-  color:white;
-  border:1px solid var(--border);
-  padding:20px 10px;
-  margin:0;
-  min-height:95px;
+.primary {
+  background: var(--gold);
+  color: #211b10;
 }
 
-.action span{
-  display:block;
-  font-size:27px;
-  color:var(--gold);
-  margin-bottom:8px;
+.secondary {
+  background: #303238;
+  color: white;
 }
 
-nav{
-  position:fixed;
-  bottom:0;
-  left:50%;
-  transform:translateX(-50%);
-  width:min(520px,100%);
-  display:flex;
-  background:#191a1ef5;
-  backdrop-filter:blur(20px);
-  border-top:1px solid var(--border);
-  padding:8px 4px max(12px,env(safe-area-inset-bottom));
-  z-index:10;
+.danger {
+  background: #40252a;
+  color: #ff8c8c;
 }
 
-nav button{
-  background:transparent;
-  color:var(--muted);
-  font-size:10px;
-  padding:7px 0;
-  margin:0;
+input,
+select {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
+  background: #111216;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
 }
 
-nav button.active{color:var(--gold)}
-
-nav span{
-  display:block;
-  font-size:23px;
-  margin-bottom:4px;
+input:focus,
+select:focus {
+  border-color: var(--gold);
 }
 
-.badge{
-  display:inline-block;
-  font-size:10px;
-  color:var(--gold);
-  border:1px solid #675333;
-  border-radius:30px;
-  padding:6px 10px;
-  letter-spacing:1px;
+label {
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.warning{
-  background:#28241a;
-  border:1px solid #55482b;
-  border-radius:13px;
-  padding:13px;
-  font-size:12px;
-  color:var(--gold);
-  line-height:1.6;
-  margin:12px 0;
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
-.card{
-  padding:23px;
-  border-radius:21px;
-  aspect-ratio:1.65;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  box-shadow:0 12px 30px #0004;
+.row > * {
+  flex: 1;
+  min-width: 0;
 }
 
-.visa{
-  background:linear-gradient(130deg,#304e86,#111d3b);
+.balance {
+  font-size: 45px;
+  font-weight: 750;
+  letter-spacing: -2px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
 }
 
-.mastercard{
-  background:linear-gradient(130deg,#45454b,#171719);
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(500px,100%);
+  display: flex;
+  background: #191a1e;
+  border-top: 1px solid var(--border);
+  padding: 8px 4px max(12px,env(safe-area-inset-bottom));
+  z-index: 10;
 }
 
-.inactive{opacity:.5}
-
-.card-top,.card-bottom{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+nav button {
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 7px 0;
+  margin: 0;
 }
 
-.card-number{
-  font-family:monospace;
-  font-size:clamp(14px,4.5vw,21px);
+nav button.active {
+  color: var(--gold);
 }
-
-.card-bottom{font-size:12px}
 
-.network{
-  font-size:23px;
-  font-weight:800;
-  font-style:italic;
+nav span {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 4px;
 }
 
-.mc{display:flex}
-
-.mc i{
-  width:32px;
-  height:32px;
-  border-radius:50%;
+.badge {
+  font-size: 10px;
+  color: var(--gold);
+  border: 1px solid #675333;
+  border-radius: 30px;
+  padding: 6px 10px;
+  letter-spacing: 1px;
 }
 
-.mc i:first-child{background:#e73737}
-.mc i:last-child{
-  background:#ffa52a;
-  margin-left:-12px;
-  opacity:.9;
+.card {
+  padding: 23px;
+  border-radius: 20px;
+  aspect-ratio: 1.65;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 12px 30px #0004;
 }
 
-.transaction{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  padding:15px 0;
-  border-bottom:1px solid var(--border);
-  cursor:pointer;
+.visa {
+  background: linear-gradient(130deg,#304e86,#111d3b);
 }
 
-.transaction:last-child{border:0}
-
-.transaction-icon{
-  width:40px;
-  height:40px;
-  flex-shrink:0;
-  border-radius:13px;
-  background:#303238;
-  display:grid;
-  place-items:center;
-  font-size:20px;
+.mastercard {
+  background: linear-gradient(130deg,#45454b,#171719);
 }
 
-.transaction-info{
-  flex:1;
-  min-width:0;
-  overflow-wrap:anywhere;
+.inactive {
+  opacity: .5;
 }
 
-.qr{
-  display:block;
-  width:min(270px,100%);
-  border:10px solid white;
-  border-radius:18px;
-  margin:22px auto;
+.card-top,
+.card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.nfc-orb{
-  width:140px;
-  height:140px;
-  margin:35px auto;
-  border:2px solid var(--gold);
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  color:var(--gold);
-  background:#e9c77d08;
+.card-number {
+  font-family: monospace;
+  font-size: clamp(14px,4.5vw,21px);
 }
 
-.scanning{
-  animation:pulse 1.5s infinite;
+.card-bottom {
+  font-size: 12px;
 }
 
-@keyframes pulse{
-  0%{box-shadow:0 0 0 0 #e9c77d55}
-  100%{box-shadow:0 0 0 35px #e9c77d00}
+.network {
+  font-size: 21px;
+  font-weight: 800;
+  font-style: italic;
 }
 
-.status-box{
-  background:#141519;
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:15px;
-  margin-top:18px;
+.mc {
+  display: flex;
+  justify-content: flex-end;
 }
 
-.status-ready{
-  background:#153025;
-  border-color:#287653;
+.mc i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
 }
 
-.divider{
-  height:1px;
-  background:var(--border);
-  margin:20px 0;
+.mc i:first-child {
+  background: #e73737;
 }
 
-.toast{
-  position:fixed;
-  top:18px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#35373e;
-  border-radius:14px;
-  padding:15px 20px;
-  max-width:90%;
-  width:max-content;
-  z-index:500;
-  box-shadow:0 10px 30px #0005;
+.mc i:last-child {
+  background: #ffa52a;
+  margin-left: -12px;
+  opacity: .9;
 }
 
-.overlay{
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:#101114;
-  overflow-y:auto;
-  padding:24px;
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.overlay-content{
-  max-width:460px;
-  margin:auto;
+.transaction:last-child {
+  border: 0;
 }
 
-.camera-frame{
-  position:relative;
-  width:100%;
-  aspect-ratio:1;
-  overflow:hidden;
-  border-radius:24px;
-  background:black;
-  margin:20px 0;
+.center {
+  text-align: center;
 }
 
-.camera-frame video{
-  width:100%;
-  height:100%;
-  object-fit:cover;
+.qr {
+  width: min(230px,100%);
+  border-radius: 15px;
+  margin: 18px auto;
 }
 
-.scan-guide{
-  position:absolute;
-  inset:18%;
-  border:3px solid var(--gold);
-  border-radius:22px;
-  box-shadow:0 0 0 100px #0006;
-  pointer-events:none;
+.nfc {
+  width: 115px;
+  height: 115px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 24px auto;
+  color: var(--gold);
 }
 
-.scan-line{
-  position:absolute;
-  left:20%;
-  right:20%;
-  height:2px;
-  background:var(--gold);
-  box-shadow:0 0 15px var(--gold);
-  animation:scanline 2s infinite alternate;
+.scanning {
+  animation: pulse 1.5s infinite;
 }
 
-@keyframes scanline{
-  from{top:22%}
-  to{top:78%}
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 #e9c77d55;
+  }
+  to {
+    box-shadow: 0 0 0 30px #e9c77d00;
+  }
 }
 
-.stat{
-  padding:16px;
-  background:#15161a;
-  border:1px solid var(--border);
-  border-radius:16px;
+.pair-code {
+  background: #111216;
+  border: 1px solid #675333;
+  color: var(--gold);
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 35px;
+  font-weight: 750;
+  letter-spacing: 7px;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.stat strong{
-  display:block;
-  font-size:22px;
-  margin-top:10px;
-  overflow-wrap:anywhere;
+.status-box {
+  border: 1px solid var(--border);
+  background: #141519;
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 15px;
 }
-
-.chart-row{margin:18px 0}
 
-.chart-track{
-  height:8px;
-  background:#303238;
-  border-radius:20px;
-  overflow:hidden;
-  margin:6px 0;
+.status-ready {
+  border-color: #287653;
+  background: #153025;
 }
 
-.chart-bar{
-  height:100%;
-  background:var(--gold);
-  border-radius:20px;
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  z-index: 100;
 }
 
-.chart-bar.received{background:var(--green)}
-
-.receipt-line{
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-  overflow-wrap:anywhere;
+.approval {
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
 }
 
-.receipt-line span:last-child{text-align:right}
-
-.success-overlay{
-  position:fixed;
-  inset:0;
-  z-index:300;
-  display:grid;
-  place-items:center;
-  padding:25px;
-  background:#08783f;
-  color:white;
-  animation:successIn .3s ease-out;
+.check {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #123a29;
+  border: 2px solid var(--green);
+  margin: 0 auto 30px;
+  display: grid;
+  place-items: center;
+  animation: pop .45s ease-out;
 }
 
-@keyframes successIn{
-  from{opacity:0}
-  to{opacity:1}
+.check path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw .5s .2s forwards;
 }
 
-.approval{
-  width:100%;
-  max-width:380px;
-  text-align:center;
+@keyframes pop {
+  from {
+    transform: scale(.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
-.success-check{
-  width:145px;
-  height:145px;
-  border-radius:50%;
-  background:#ffffff20;
-  border:3px solid white;
-  margin:0 auto 30px;
-  display:grid;
-  place-items:center;
-  animation:pop .5s ease-out;
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-.success-check path{
-  stroke-dasharray:100;
-  stroke-dashoffset:100;
-  animation:draw .6s .15s forwards;
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #35373e;
+  border-radius: 14px;
+  padding: 15px 20px;
+  max-width: 90%;
+  width: max-content;
+  z-index: 200;
+  box-shadow: 0 10px 30px #0005;
 }
 
-@keyframes pop{
-  from{transform:scale(.3);opacity:0}
-  to{transform:scale(1);opacity:1}
+.error {
+  color: var(--red);
+  font-size: 13px;
 }
 
-@keyframes draw{
-  to{stroke-dashoffset:0}
+.warning {
+  background: #28241a;
+  border: 1px solid #55482b;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 12px;
+  color: var(--gold);
+  line-height: 1.6;
 }
-
-.success-overlay .balance{font-size:57px}
-.success-overlay .muted{color:#ffffffbb}
 
-.success-button{
-  background:white;
-  color:#08783f;
-  margin-top:35px;
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
 }
 
-@media(prefers-reduced-motion:reduce){
-  *{animation-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce) {
+  * {
+    animation-duration: .01ms !important;
+  }
 }
 </style>
 </head>
@@ -539,35 +445,39 @@ nav span{
 <div class="app">
 
 <header>
-  <div class="logo">Golden<span class="gold">Pay</span></div>
-  <span class="badge">SANDBOX V8</span>
+  <div class="logo">
+    Golden<span class="gold">Pay</span>
+  </div>
+  <span class="badge">SANDBOX</span>
 </header>
 
 <!-- REGISTRATION -->
 
 <section id="registration" class="hidden">
 
-  <h1>Your digital demo wallet.</h1>
+  <h1>Create your wallet</h1>
 
   <p class="muted">
-    Explore fictional QR payments, virtual cards
-    and contactless funding.
+    Experience fictional digital payments.
   </p>
 
   <form id="registerForm" class="panel">
-    <label>Display name</label>
-    <input id="name" maxlength="40" required
+
+    <label>Your name</label>
+
+    <input
+      id="name"
+      required
+      maxlength="40"
       placeholder="Enter your name">
+
     <button class="primary" type="submit">
       Create wallet
     </button>
-  </form>
 
-  <div class="warning">
-    GoldenPay is a payment simulator.
-    All balances and cards are fictional.
-    No real money is processed.
-  </div>
+    <p id="registerError" class="error"></p>
+
+  </form>
 
 </section>
 
@@ -581,44 +491,33 @@ nav span{
 
   <h1>My wallet</h1>
 
-  <div class="panel hero">
+  <div class="panel">
+
     <label>Available demo balance</label>
-    <div id="balance" class="balance">$0.00</div>
-    <p class="muted">DEMO USD</p>
 
-    <button class="primary" onclick="showPage('topup')">
-      + Add money
-    </button>
-  </div>
+    <div id="balance" class="balance">
+      $0.00
+    </div>
 
-  <div class="grid">
+    <div class="row">
 
-    <button class="action" onclick="openScanner()">
-      <span>▣</span>Scan to pay
-    </button>
+      <button class="primary"
+        onclick="showPage('topup')">
+        + Add money
+      </button>
 
-    <button class="action" onclick="showPage('receive')">
-      <span>↓</span>Receive
-    </button>
+      <button class="secondary"
+        onclick="showPage('receive')">
+        Receive
+      </button>
 
-    <button class="action" onclick="showPage('pay')">
-      <span>)))</span>Contactless
-    </button>
+    </div>
 
-    <button class="action" onclick="openPersonalQR()">
-      <span>▦</span>My QR
+    <button class="secondary"
+      onclick="showPage('pay')">
+      Contactless pay
     </button>
 
-  </div>
-
-  <div class="row">
-    <button class="secondary" onclick="showPage('analytics')">
-      Analytics
-    </button>
-
-    <button class="secondary" onclick="showPage('history')">
-      All activity
-    </button>
   </div>
 
   <h2>Recent transactions</h2>
@@ -627,195 +526,56 @@ nav span{
 
 </section>
 
-<!-- VIRTUAL CARDS -->
+<!-- CARDS -->
 
 <section id="cards" class="page hidden">
 
   <h1>Your cards</h1>
 
   <p class="muted">
-    All virtual demo cards share your wallet balance.
+    Manage your fictional cards.
+    All cards share your wallet balance.
   </p>
 
   <div id="cardList"></div>
 
   <div class="panel">
+
     <h2>Create virtual card</h2>
 
     <select id="newNetwork">
-      <option value="visa">Visa-style demo card</option>
-      <option value="mastercard">Mastercard-style demo card</option>
+
+      <option value="visa">
+        Visa-style demo card
+      </option>
+
+      <option value="mastercard">
+        Mastercard-style demo card
+      </option>
+
     </select>
 
-    <button id="createCardButton" class="primary"
+    <button
+      id="createCardButton"
+      class="primary"
       onclick="addCard()">
       + Create card
     </button>
+
   </div>
 
 </section>
 
-<!-- FUNDING METHODS -->
+<!-- TOP UP -->
 
 <section id="topup" class="page hidden">
 
   <h1>Add money</h1>
 
-  <p class="muted">
-    Choose a fictional funding method.
-  </p>
-
-  <div class="panel">
-
-    <h2>Contactless top-up</h2>
-
-    <p class="muted">
-      Add demo funds using a programmed NFC test tag
-      or a simulated tap.
-    </p>
-
-    <button class="primary"
-      onclick="showPage('contactlessTopup')">
-      ))) Contactless top-up
-    </button>
-
-  </div>
-
-  <div class="panel">
-
-    <h2>Manual demo funding</h2>
-
-    <p class="muted">
-      Add funds using fictional test card identifiers.
-    </p>
-
-    <button class="secondary"
-      onclick="showPage('manualTopup')">
-      Enter demo card details
-    </button>
-
-  </div>
-
   <div class="warning">
-    Do not use real bank cards or enter real card details.
-    Funding is entirely simulated.
+    Sandbox only. Never enter real bank card
+    information. Use fictional DEMO identifiers.
   </div>
-
-</section>
-
-<!-- CONTACTLESS TOPUP -->
-
-<section id="contactlessTopup" class="page hidden">
-
-  <h1>Contactless top-up</h1>
-
-  <div id="topupSetup" class="panel">
-
-    <label>Amount to add</label>
-
-    <input id="contactlessAmount"
-      type="number"
-      min=".01"
-      max="10000"
-      step=".01"
-      placeholder="1000.00">
-
-    <div class="grid">
-
-      <button class="secondary"
-        onclick="setTopupAmount(100)">
-        $100
-      </button>
-
-      <button class="secondary"
-        onclick="setTopupAmount(500)">
-        $500
-      </button>
-
-      <button class="secondary"
-        onclick="setTopupAmount(1000)">
-        $1,000
-      </button>
-
-      <button class="secondary"
-        onclick="setTopupAmount(5000)">
-        $5,000
-      </button>
-
-    </div>
-
-    <button id="startTopupButton"
-      class="primary"
-      onclick="startTopup()">
-      Activate contactless top-up
-    </button>
-
-  </div>
-
-  <div id="topupTerminal" class="panel center hidden">
-
-    <span class="badge">DEMO FUNDING TERMINAL</span>
-
-    <div id="topupDisplayAmount" class="balance">$0.00</div>
-
-    <div id="topupOrb" class="nfc-orb">
-
-      <svg width="70" height="70"
-        viewBox="0 0 64 64"
-        fill="none" stroke="currentColor"
-        stroke-width="4" stroke-linecap="round">
-
-        <path d="M14 25 Q22 32 14 39"/>
-        <path d="M25 17 Q42 32 25 47"/>
-        <path d="M37 9 Q63 32 37 55"/>
-
-      </svg>
-
-    </div>
-
-    <h2 id="topupStatus">Ready for demo tag</h2>
-
-    <p id="topupDetails" class="muted">
-      Activate the scanner to begin.
-    </p>
-
-    <p id="topupCountdown" class="gold"></p>
-
-    <button id="topupScanButton"
-      class="primary"
-      onclick="scanTopup()">
-      Activate NFC scanner
-    </button>
-
-    <button id="simulateTopupButton"
-      class="secondary"
-      onclick="simulateTopup()">
-      Simulate contactless top-up
-    </button>
-
-    <button class="danger" onclick="cancelTopup()">
-      Cancel top-up
-    </button>
-
-  </div>
-
-  <div class="warning">
-    Use a programmable NFC test tag containing the
-    text GOLDENPAY-DEMO-TAG. A bank card is not
-    a supported funding source.
-  </div>
-
-  <button class="secondary" onclick="showPage('topup')">
-    Back to funding methods
-  </button>
-
-</section>
-
-<!-- MANUAL TOPUP -->
-
-<section id="manualTopup" class="page hidden">
-
-  <h1>Manual demo funding</h1>
 
   <form id="topupForm" class="panel">
 
@@ -828,57 +588,75 @@ nav span{
 
     <label>Fictional card identifier</label>
 
-    <input id="fundingNumber"
+    <input
+      id="fundingNumber"
       placeholder="DEMO 0000 0000 0001"
       maxlength="19"
       pattern="DEMO [0-9]{4} [0-9]{4} [0-9]{4}"
       autocomplete="off"
       required>
 
-    <label>Demo cardholder</label>
+    <label>Demo cardholder name</label>
 
-    <input id="fundingHolder" maxlength="40" required>
+    <input
+      id="fundingHolder"
+      placeholder="Demo cardholder"
+      maxlength="40"
+      required>
 
     <div class="row">
 
       <div>
+
         <label>Test expiry</label>
-        <input id="fundingExpiry"
+
+        <input
+          id="fundingExpiry"
           placeholder="12/99"
+          maxlength="5"
           pattern="12/99"
-          maxlength="5" required>
+          required>
+
       </div>
 
       <div>
+
         <label>Test security code</label>
-        <input id="fundingCode"
+
+        <input
+          id="fundingCode"
           placeholder="TEST"
+          maxlength="4"
           pattern="TEST"
-          maxlength="4" required>
+          required>
+
       </div>
 
     </div>
 
-    <button type="button" class="secondary"
+    <button
+      type="button"
+      class="secondary"
       onclick="fillDemoCard()">
-      Fill demo details
+      Fill example test details
     </button>
 
-    <label>Amount</label>
+    <label>Amount in demo USD</label>
 
-    <input id="topupAmount"
-      type="number" min=".01" max="10000"
-      step=".01" placeholder="0.00" required>
+    <input
+      id="topupAmount"
+      type="number"
+      min=".01"
+      max="10000"
+      step=".01"
+      placeholder="0.00"
+      required>
 
     <button class="primary" type="submit">
       Add fictional funds
     </button>
 
   </form>
-
-  <button class="secondary" onclick="showPage('topup')">
-    Back
-  </button>
 
 </section>
 
@@ -892,123 +670,39 @@ nav span{
 
     <label>Amount to receive</label>
 
-    <input id="receiveAmount" type="number"
-      min=".01" max="10000" step=".01"
+    <input
+      id="receiveAmount"
+      type="number"
+      min=".01"
+      max="10000"
+      step=".01"
       placeholder="0.00">
 
-    <label>Description (optional)</label>
-
-    <input id="receiveDescription"
-      maxlength="120"
-      placeholder="Demo purchase">
-
-    <button id="requestButton" class="primary"
+    <button
+      id="requestButton"
+      class="primary"
       onclick="createPayment()">
-      Activate receive mode
-    </button>
-
-    <button class="secondary" onclick="openPersonalQR()">
-      Show personal QR
+      Request contactless payment
     </button>
 
   </div>
 
   <div id="terminal" class="panel center hidden">
 
-    <span class="badge">PAYMENT TERMINAL</span>
+    <span class="badge">DEMO TERMINAL</span>
 
     <div id="terminalAmount" class="balance"></div>
 
-    <p id="terminalDescription" class="muted"></p>
+    <div id="receiveOrb" class="nfc scanning">
 
-    <img id="qrCode" class="qr" alt="Payment QR">
-
-    <h2 id="receiveStatus">Waiting for payment</h2>
-
-    <p id="receiveDetails" class="muted">
-      Scan the QR or use contactless demo mode.
-    </p>
-
-    <div id="receiverMatched"
-      class="status-box status-ready hidden">
-
-      <strong class="green">Matching payer ready</strong>
-
-      <p id="receiverPayerName"></p>
-
-    </div>
-
-    <p id="countdown" class="muted"></p>
-
-    <button class="secondary" onclick="copyPayment()">
-      Copy payment link
-    </button>
-
-    <button class="danger" onclick="cancelPayment()">
-      Cancel request
-    </button>
-
-  </div>
-
-  <h2>Payment requests</h2>
-
-  <div id="requestHistory" class="panel"></div>
-
-</section>
-
-<!-- PAY -->
-
-<section id="pay" class="page hidden">
-
-  <h1>Make a payment</h1>
-
-  <div class="panel">
-
-    <h2>Scan a QR code</h2>
-
-    <p class="muted">
-      Scan a GoldenPay payment or personal wallet QR.
-    </p>
-
-    <button class="primary" onclick="openScanner()">
-      Open camera
-    </button>
-
-  </div>
-
-  <div id="payForm" class="panel">
-
-    <h2>Contactless demo payment</h2>
-
-    <label>Amount to pay</label>
-
-    <input id="tapAmount" type="number"
-      min=".01" max="10000" step=".01"
-      placeholder="0.00">
-
-    <label>Demo payment card</label>
-
-    <select id="tapCard"></select>
-
-    <button id="startTapButton" class="primary"
-      onclick="startContactless()">
-      Activate contactless
-    </button>
-
-  </div>
-
-  <div id="tapTerminal" class="panel center hidden">
-
-    <span class="badge">CONTACTLESS DEMO</span>
-
-    <div id="tapDisplayAmount" class="balance"></div>
-
-    <div id="scanOrb" class="nfc-orb">
-
-      <svg width="70" height="70"
+      <svg
+        width="60"
+        height="60"
         viewBox="0 0 64 64"
-        fill="none" stroke="currentColor"
-        stroke-width="4" stroke-linecap="round">
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        stroke-linecap="round">
 
         <path d="M14 25 Q22 32 14 39"/>
         <path d="M25 17 Q42 32 25 47"/>
@@ -1018,146 +712,250 @@ nav span{
 
     </div>
 
-    <h2 id="scanStatus">Ready to tap</h2>
+    <h2 id="receiveStatus">
+      Waiting for payer
+    </h2>
 
-    <p id="scanDetails" class="muted"></p>
+    <p id="receiveDetails" class="muted">
+      Ask the payer to enter your pairing code.
+    </p>
 
-    <div class="status-box">
-      <label>Matched receiver</label>
-      <h2 id="tapMerchant"></h2>
-      <p id="tapCountdown" class="muted"></p>
+    <label>Payment pairing code</label>
+
+    <div id="pairingCode" class="pair-code">
+      ------
     </div>
 
-    <button id="scanButton" class="primary"
+    <button class="secondary"
+      onclick="copyPairingCode()">
+      Copy pairing code
+    </button>
+
+    <p id="countdown" class="muted"></p>
+
+    <div id="receiverPairBox"
+      class="status-box status-ready hidden">
+
+      <strong class="green">
+        Payer authorized
+      </strong>
+
+      <p id="receiverPayerName"></p>
+
+      <p class="muted">
+        Bring the phones together while the payer's
+        NFC scanner is active.
+      </p>
+
+      <p id="receiverPairCountdown"
+        class="muted"></p>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <details>
+
+      <summary class="muted">
+        Other payment methods
+      </summary>
+
+      <img id="qrCode" class="qr" alt="Payment QR">
+
+      <button class="primary"
+        onclick="writeNFC()">
+        Program NFC tag
+      </button>
+
+      <button class="secondary"
+        onclick="copyPayment()">
+        Copy payment link
+      </button>
+
+    </details>
+
+    <button class="danger"
+      onclick="cancelPayment()">
+      Cancel request
+    </button>
+
+  </div>
+
+</section>
+
+<!-- PAY -->
+
+<section id="pay" class="page hidden">
+
+  <h1>Contactless pay</h1>
+
+  <div class="warning">
+    Experimental phone-to-phone demo.
+    NFC detection acts as a trigger for an
+    authorized fictional transfer. It does not
+    identify or verify the nearby device.
+  </div>
+
+  <div id="tapForm" class="panel">
+
+    <label>Amount to pay</label>
+
+    <input
+      id="tapAmount"
+      type="number"
+      min=".01"
+      max="10000"
+      step=".01"
+      placeholder="0.00">
+
+    <label>Receiver's six-digit pairing code</label>
+
+    <input
+      id="tapCode"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      autocomplete="off"
+      placeholder="000000">
+
+    <label>Payment card</label>
+
+    <select id="tapCard"></select>
+
+    <button
+      id="pairButton"
+      class="primary"
+      onclick="pairTap()">
+      Pair and authorize payment
+    </button>
+
+  </div>
+
+  <div id="tapReady" class="panel center hidden">
+
+    <span class="badge">AUTHORIZED DEMO</span>
+
+    <p class="muted">Paying</p>
+
+    <h2 id="tapMerchant"></h2>
+
+    <div id="tapDisplayAmount" class="balance">
+      $0.00
+    </div>
+
+    <div class="status-box status-ready">
+
+      <strong class="green">
+        Payment authorized
+      </strong>
+
+      <p id="tapCountdown" class="muted"></p>
+
+    </div>
+
+    <button
+      id="activateTapButton"
+      class="primary"
+      onclick="scanNFC()">
+      Activate contactless NFC
+    </button>
+
+    <button
+      id="simulateButton"
+      class="secondary"
+      onclick="simulateTap()">
+      Simulate tap
+    </button>
+
+    <button class="danger"
+      onclick="cancelTap()">
+      Cancel authorization
+    </button>
+
+  </div>
+
+  <div class="panel center">
+
+    <div id="scanOrb" class="nfc">
+
+      <svg
+        width="60"
+        height="60"
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        stroke-linecap="round">
+
+        <path d="M14 25 Q22 32 14 39"/>
+        <path d="M25 17 Q42 32 25 47"/>
+        <path d="M37 9 Q63 32 37 55"/>
+
+      </svg>
+
+    </div>
+
+    <h2 id="scanStatus">
+      NFC ready
+    </h2>
+
+    <p id="scanDetails" class="muted">
+      Authorize a phone-to-phone payment
+      or scan a programmed GoldenPay tag.
+    </p>
+
+    <button class="primary"
       onclick="scanNFC()">
       Activate NFC scanner
     </button>
 
-    <button id="simulateButton" class="secondary"
-      onclick="simulateTap()">
-      Simulate demo tap
-    </button>
-
-    <button class="danger" onclick="cancelTap()">
-      Cancel payment
+    <button class="secondary"
+      onclick="stopNFC()">
+      Stop scanning
     </button>
 
   </div>
 
   <div class="panel">
 
-    <h2>Pay using a link</h2>
+    <label>Payment link or identifier</label>
 
-    <input id="paymentInput"
-      placeholder="Paste GoldenPay link">
+    <input
+      id="paymentInput"
+      placeholder="Paste payment link">
 
-    <button class="secondary" onclick="manualPayment()">
+    <button class="secondary"
+      onclick="manualPayment()">
       Open payment
     </button>
 
   </div>
 
-  <div class="warning">
-    Contactless demo mode does not verify the
-    identity or proximity of another phone.
-  </div>
+  <div id="paymentConfirm" class="panel hidden">
 
-</section>
+    <label>Pay to</label>
 
-<!-- HISTORY -->
+    <h2 id="merchantName"></h2>
 
-<section id="history" class="page hidden">
+    <div id="payAmount" class="balance"></div>
 
-  <h1>Transactions</h1>
+    <label>Pay using demo card</label>
 
-  <div class="panel">
+    <select id="payCard"></select>
 
-    <input id="historySearch"
-      placeholder="Search transactions">
+    <button
+      id="confirmButton"
+      class="primary"
+      onclick="confirmPayment()">
+      Confirm demo payment
+    </button>
 
-    <div class="row">
-
-      <select id="historyType">
-        <option value="all">All types</option>
-        <option value="sent">Sent</option>
-        <option value="received">Received</option>
-        <option value="topup">Funding</option>
-      </select>
-
-      <select id="historyMethod">
-        <option value="all">All methods</option>
-        <option value="qr">QR payment</option>
-        <option value="wallet_qr">Wallet QR</option>
-        <option value="nfc_detection">NFC payment</option>
-        <option value="contactless_topup">NFC top-up</option>
-        <option value="simulated_topup">Simulated top-up</option>
-        <option value="simulated_tap">Simulated tap</option>
-        <option value="link">Payment link</option>
-        <option value="wallet_transfer">Transfer</option>
-        <option value="demo_card">Demo funding</option>
-      </select>
-
-    </div>
+    <button class="secondary"
+      onclick="closePayment()">
+      Cancel
+    </button>
 
   </div>
-
-  <div id="historyList" class="panel"></div>
-
-</section>
-
-<!-- ANALYTICS -->
-
-<section id="analytics" class="page hidden">
-
-  <h1>Wallet analytics</h1>
-
-  <div class="grid">
-
-    <div class="stat">
-      <label>Total sent</label>
-      <strong id="statsSent">$0.00</strong>
-    </div>
-
-    <div class="stat">
-      <label>Total received</label>
-      <strong id="statsReceived" class="green">$0.00</strong>
-    </div>
-
-    <div class="stat">
-      <label>Total funded</label>
-      <strong id="statsFunded">$0.00</strong>
-    </div>
-
-    <div class="stat">
-      <label>Contactless funding</label>
-      <strong id="statsContactless">$0.00</strong>
-    </div>
-
-    <div class="stat">
-      <label>Transactions</label>
-      <strong id="statsCount">0</strong>
-    </div>
-
-    <div class="stat">
-      <label>Active cards</label>
-      <strong id="statsCards">0</strong>
-    </div>
-
-  </div>
-
-  <div class="panel">
-    <h2>Daily activity</h2>
-    <div id="dailyChart"></div>
-  </div>
-
-  <div class="panel">
-    <h2>Payment methods</h2>
-    <div id="methodStats"></div>
-  </div>
-
-  <button class="secondary" onclick="loadStats()">
-    Refresh analytics
-  </button>
 
 </section>
 
@@ -1169,50 +967,33 @@ nav span{
 
   <div class="panel">
 
-    <h2>Wallet profile</h2>
+    <h2 id="settingsName"></h2>
 
-    <label>Display name</label>
-
-    <input id="profileName" maxlength="40">
-
-    <button id="saveProfileButton" class="primary"
-      onclick="saveProfile()">
-      Save profile
-    </button>
-
-    <p id="walletIdentifier" class="muted"></p>
-
-  </div>
-
-  <div class="panel">
-
-    <h2>Device capabilities</h2>
-
-    <p id="connection" class="muted">Connecting...</p>
+    <p id="connection" class="muted">
+      Connecting...
+    </p>
 
     <p id="nfcSupport" class="muted"></p>
 
-    <p id="cameraSupport" class="muted"></p>
-
-    <p id="vibrationSupport" class="muted"></p>
-
-    <button class="secondary" onclick="testFeedback()">
-      Test sound and vibration
+    <button class="secondary"
+      onclick="testFeedback()">
+      Test payment feedback
     </button>
 
   </div>
 
   <div class="panel">
 
-    <h2>GoldenPay v8.0</h2>
+    <h2>GoldenPay v5.0</h2>
 
     <p class="muted">
-      Contactless demo funding, QR payments,
-      virtual cards, analytics and receipts.
-      All balances are fictional and temporary.
+      Experimental contactless demo payments.
+      All balances are fictional. Accounts and
+      balances reset when the server restarts.
     </p>
 
-    <button class="danger" onclick="logout()">
+    <button class="danger"
+      onclick="logout()">
       Sign out
     </button>
 
@@ -1222,219 +1003,59 @@ nav span{
 
 </main>
 
+<!-- NAVIGATION -->
+
 <nav id="navigation" class="hidden">
 
-  <button data-page="home" onclick="showPage('home')">
-    <span>⌂</span>Home
+  <button data-page="home"
+    onclick="showPage('home')">
+    <span>⌂</span>
+    Home
   </button>
 
-  <button data-page="cards" onclick="showPage('cards')">
-    <span>▣</span>Cards
+  <button data-page="cards"
+    onclick="showPage('cards')">
+    <span>▣</span>
+    Cards
   </button>
 
-  <button data-page="pay" onclick="showPage('pay')">
-    <span>↑</span>Pay
+  <button data-page="receive"
+    onclick="showPage('receive')">
+    <span>↓</span>
+    Receive
   </button>
 
-  <button data-page="receive" onclick="showPage('receive')">
-    <span>↓</span>Receive
+  <button data-page="pay"
+    onclick="showPage('pay')">
+    <span>↑</span>
+    Pay
   </button>
 
-  <button data-page="history" onclick="showPage('history')">
-    <span>≡</span>Activity
-  </button>
-
-  <button data-page="settings" onclick="showPage('settings')">
-    <span>⚙</span>Settings
+  <button data-page="settings"
+    onclick="showPage('settings')">
+    <span>⚙</span>
+    Settings
   </button>
 
 </nav>
 
 </div>
 
-<!-- CAMERA SCANNER -->
-
-<div id="scannerOverlay" class="overlay hidden">
-
-  <div class="overlay-content">
-
-    <h1>Scan to pay</h1>
-
-    <p class="muted">
-      Position a GoldenPay QR code inside the frame.
-    </p>
-
-    <div class="camera-frame">
-
-      <video id="cameraVideo"
-        autoplay muted playsinline></video>
-
-      <div class="scan-guide"></div>
-      <div class="scan-line"></div>
-
-    </div>
-
-    <canvas id="scanCanvas" class="hidden"></canvas>
-
-    <p id="cameraStatus" class="muted center"></p>
-
-    <button class="secondary" onclick="closeScanner()">
-      Close camera
-    </button>
-
-    <div class="divider"></div>
-
-    <label>Scan from an image instead</label>
-
-    <input id="qrImageInput" type="file" accept="image/*">
-
-  </div>
-
-</div>
-
-<!-- PERSONAL QR -->
-
-<div id="personalQROverlay" class="overlay hidden">
-
-  <div class="overlay-content center">
-
-    <h1>My QR code</h1>
-
-    <div class="panel">
-
-      <h2 id="personalQRName"></h2>
-
-      <img id="personalQRImage" class="qr"
-        alt="Personal wallet QR">
-
-      <p class="muted">
-        Scan to send fictional funds to this wallet.
-      </p>
-
-      <button class="primary" onclick="copyPersonalQR()">
-        Copy wallet link
-      </button>
-
-    </div>
-
-    <button class="secondary" onclick="closePersonalQR()">
-      Close
-    </button>
-
-  </div>
-
-</div>
-
-<!-- PAYMENT REVIEW -->
-
-<div id="paymentOverlay" class="overlay hidden">
-
-  <div class="overlay-content">
-
-    <h1>Review payment</h1>
-
-    <div class="panel">
-
-      <label>Recipient</label>
-
-      <h2 id="merchantName"></h2>
-
-      <div id="fixedAmountBox">
-        <div id="payAmount" class="balance"></div>
-      </div>
-
-      <div id="customAmountBox" class="hidden">
-
-        <label>Amount to send</label>
-
-        <input id="customAmount" type="number"
-          min=".01" max="10000" step=".01"
-          placeholder="0.00">
-
-      </div>
-
-      <p id="paymentDescription" class="muted"></p>
-
-      <div id="transferNoteBox" class="hidden">
-
-        <label>Note (optional)</label>
-
-        <input id="transferNote" maxlength="120">
-
-      </div>
-
-      <label>Payment card</label>
-
-      <select id="payCard"></select>
-
-      <div class="warning">
-        Fictional funds only. Review the recipient
-        and amount before confirming.
-      </div>
-
-      <button id="confirmButton" class="primary"
-        onclick="confirmPayment()">
-        Confirm demo payment
-      </button>
-
-      <button class="secondary" onclick="closePayment()">
-        Cancel
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-
-<!-- RECEIPT -->
-
-<div id="receiptOverlay" class="overlay hidden">
-
-  <div class="overlay-content">
-
-    <h1>Transaction receipt</h1>
-
-    <div class="panel">
-
-      <div class="center">
-        <span class="green">✓ APPROVED — DEMO</span>
-        <div id="receiptAmount" class="balance"></div>
-      </div>
-
-      <div id="receiptDetails"></div>
-
-      <p class="muted">
-        Fictional transaction. No monetary value.
-      </p>
-
-      <button class="primary" onclick="copyReceipt()">
-        Copy receipt
-      </button>
-
-    </div>
-
-    <button class="secondary" onclick="closeReceipt()">
-      Close
-    </button>
-
-  </div>
-
-</div>
-
 <!-- SUCCESS SCREEN -->
 
-<div id="successOverlay" class="success-overlay hidden">
+<div id="successOverlay" class="overlay hidden">
 
   <div class="approval">
 
-    <div class="success-check">
+    <div class="check">
 
-      <svg width="85" height="85" viewBox="0 0 64 64">
+      <svg width="75" height="75"
+        viewBox="0 0 64 64">
 
-        <path d="M12 33 L26 47 L53 18"
+        <path
+          d="M12 33 L26 47 L53 18"
           fill="none"
-          stroke="white"
+          stroke="#38d98a"
           stroke-width="6"
           stroke-linecap="round"
           stroke-linejoin="round"/>
@@ -1443,19 +1064,20 @@ nav span{
 
     </div>
 
-    <h1 id="successTitle">Payment approved</h1>
+    <h1 id="successTitle">
+      Payment approved
+    </h1>
 
     <div id="successAmount" class="balance"></div>
 
-    <p id="successMessage">
-      Successful fictional transaction
+    <p class="green">
+      Successful demo transaction
     </p>
 
     <p id="successReference" class="muted"></p>
 
-    <p class="muted">GOLDENPAY SANDBOX</p>
-
-    <button class="success-button" onclick="closeSuccess()">
+    <button class="primary"
+      onclick="closeSuccess()">
       Done
     </button>
 
@@ -1467,106 +1089,91 @@ nav span{
 
 <script>
 
-// ========================================
+// ====================================
 // APPLICATION STATE
-// ========================================
+// ====================================
 
 const $ = id => document.getElementById(id);
 
 let token = localStorage.getItem("goldenpay_token");
-
 let wallet = null;
 let socket = null;
 let currentPage = "home";
 
 let activeRequest = null;
-let activeTap = null;
-let activeTopup = null;
-
 let selectedPayment = null;
-let personalQR = null;
-let currentReceipt = null;
+let paymentMethod = "link";
+
+let tapPair = null;
+let receiverPair = null;
+let tapProcessing = false;
+let pairingInProgress = false;
 
 let scanner = null;
-let topupScanner = null;
-
-let tapProcessing = false;
-let topupProcessing = false;
-let paymentProcessing = false;
-
-let tapStarting = false;
-let topupStarting = false;
-let qrProcessing = false;
-
-let cameraStream = null;
-let cameraFrame = null;
-let cameraGeneration = 0;
-let cameraScanning = false;
-let lastScanTime = 0;
+let writerController = null;
 
 let countdownTimer = null;
-let tapTimer = null;
-let topupTimer = null;
+let pairTimer = null;
 let toastTimer = null;
-let historyTimer = null;
-let historyGeneration = 0;
-
 let audioContext = null;
 
 const completed = new Set();
 
-const money = value =>
-  Number(value || 0).toLocaleString("en-US",{
-    style:"currency",
-    currency:"USD"
-  });
+const money = value => Number(value).toLocaleString(
+  "en-US",
+  {
+    style: "currency",
+    currency: "USD"
+  }
+);
 
-// ========================================
+// ====================================
 // GENERAL HELPERS
-// ========================================
+// ====================================
 
-function toast(message){
+function toast(message) {
 
   $("toast").textContent = message;
+
   $("toast").classList.remove("hidden");
 
   clearTimeout(toastTimer);
 
-  toastTimer = setTimeout(()=>{
+  toastTimer = setTimeout(() => {
     $("toast").classList.add("hidden");
-  },4500);
+  }, 4500);
 }
 
-async function api(url,method="GET",body){
+async function api(url, method = "GET", body) {
 
   const headers = {};
 
-  if(token){
+  if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  if(body !== undefined){
+  if (body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
 
-  const response = await fetch(url,{
+  const response = await fetch(url, {
     method,
     headers,
-    cache:"no-store",
-    body:body === undefined
+    cache: "no-store",
+    body: body === undefined
       ? undefined
       : JSON.stringify(body)
   });
 
   let data;
 
-  try{
+  try {
     data = await response.json();
-  }catch{
+  } catch {
     throw new Error("Server temporarily unavailable.");
   }
 
-  if(!response.ok){
+  if (!response.ok) {
 
     const error = new Error(
       data.error || "Request failed."
@@ -1580,203 +1187,160 @@ async function api(url,method="GET",body){
   return data;
 }
 
-async function busy(button,action){
+async function busy(button, action) {
 
-  if(button.disabled)return;
+  if (button.disabled) return;
 
   button.disabled = true;
 
-  try{
+  try {
+
     await action();
-  }catch(error){
+
+  } catch (error) {
+
     toast(error.message);
-  }finally{
+
+  } finally {
+
     button.disabled = false;
   }
 }
 
-function validAmount(value){
+function validAmount(value) {
 
-  return /^\d+(\.\d{1,2})?$/.test(String(value))
-    && Number(value)>0
-    && Number(value)<=10000;
+  return /^\d+(\.\d{1,2})?$/.test(String(value)) &&
+    Number(value) > 0 &&
+    Number(value) <= 10000;
 }
 
-function secondsRemaining(expiresAt){
+function secondsRemaining(expiresAt) {
 
   return Math.max(
     0,
-    Math.ceil((expiresAt-Date.now())/1000)
+    Math.ceil((expiresAt - Date.now()) / 1000)
   );
 }
 
-function formatCountdown(seconds){
+function formatCountdown(seconds) {
 
-  return `${Math.floor(seconds/60)}:`+
-    String(seconds%60).padStart(2,"0");
+  return `${Math.floor(seconds / 60)}:` +
+    String(seconds % 60).padStart(2,"0");
 }
 
-function methodName(method){
+// ====================================
+// NAVIGATION
+// ====================================
 
-  const names = {
-    qr:"QR payment",
-    wallet_qr:"Personal wallet QR",
-    nfc_detection:"Contactless payment",
-    contactless_topup:"Contactless top-up",
-    simulated_topup:"Simulated top-up",
-    simulated_tap:"Simulated tap",
-    wallet_transfer:"Wallet transfer",
-    demo_card:"Demo card funding",
-    link:"Payment link",
-    nfc:"NFC payment"
-  };
+function showPage(page) {
 
-  return names[method] || method || "Other";
-}
+  if (page !== "pay") {
 
-async function copyText(text){
+    stopNFC();
 
-  try{
-    await navigator.clipboard.writeText(text);
-    toast("Copied to clipboard.");
-  }catch{
-    toast("Clipboard unavailable.");
+    if (tapPair && !tapProcessing) {
+      cancelTap(true);
+    }
   }
+
+  if (page !== "receive" && writerController) {
+    writerController.abort();
+  }
+
+  currentPage = page;
+
+  document.querySelectorAll(".page").forEach(
+    element => element.classList.add("hidden")
+  );
+
+  $(page).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(
+    button => button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    )
+  );
+
+  window.scrollTo(0,0);
 }
 
-function makeButton(label,style,action){
+// ====================================
+// WALLET
+// ====================================
+
+function updateWallet(data) {
+
+  if (!data || !Array.isArray(data.cards)) {
+    return;
+  }
+
+  wallet = data;
+
+  localStorage.setItem(
+    "goldenpay_wallet_cache",
+    JSON.stringify(data)
+  );
+
+  $("greeting").textContent =
+    `Welcome, ${data.name}`;
+
+  $("balance").textContent =
+    money(data.balance);
+
+  $("settingsName").textContent =
+    data.name;
+
+  renderCards();
+  renderTransactions();
+  renderPayCards();
+}
+
+function makeButton(label, style, action) {
 
   const button = document.createElement("button");
 
   button.textContent = label;
   button.className = style;
 
-  button.onclick = ()=>busy(button,action);
+  button.onclick = () => busy(button, action);
 
   return button;
 }
 
-// ========================================
-// NAVIGATION
-// ========================================
+// ====================================
+// VIRTUAL CARDS
+// ====================================
 
-function showPage(page){
-
-  if(page !== "pay"){
-
-    stopNFC();
-
-    if(activeTap && !tapProcessing){
-      cancelTap(true);
-    }
-  }
-
-  if(page !== "contactlessTopup"){
-
-    stopTopupScanner();
-
-    if(activeTopup && !topupProcessing){
-      cancelTopup(true);
-    }
-  }
-
-  currentPage = page;
-
-  document.querySelectorAll(".page")
-    .forEach(element=>{
-      element.classList.add("hidden");
-    });
-
-  $(page).classList.remove("hidden");
-
-  document.querySelectorAll("nav button")
-    .forEach(button=>{
-      button.classList.toggle(
-        "active",
-        button.dataset.page === page
-      );
-    });
-
-  if(page==="history")loadHistory();
-  if(page==="analytics")loadStats();
-  if(page==="receive")loadRequests();
-
-  window.scrollTo(0,0);
-}
-
-// ========================================
-// WALLET
-// ========================================
-
-function updateWallet(data){
-
-  if(!data || !Array.isArray(data.cards))return;
-
-  wallet = data;
-
-  $("greeting").textContent = `Welcome, ${data.name}`;
-
-  $("balance").textContent = money(data.balance);
-
-  if(document.activeElement !== $("profileName")){
-    $("profileName").value = data.name;
-  }
-
-  $("walletIdentifier").textContent =
-    `Wallet ID: ${data.id}`;
-
-  renderCards();
-  renderPayCards();
-
-  renderTransactions(
-    $("transactions"),
-    (data.transactions || []).slice(0,5)
-  );
-
-  if(currentPage==="analytics")loadStats();
-  if(currentPage==="history")loadHistory();
-}
-
-// ========================================
-// CARD MANAGEMENT
-// ========================================
-
-function renderCards(){
+function renderCards() {
 
   const list = $("cardList");
 
   list.replaceChildren();
 
-  if(!wallet.cards.length){
-
-    const empty = document.createElement("p");
-    empty.className = "muted";
-    empty.textContent = "Create your first demo card.";
-
-    list.appendChild(empty);
-  }
-
-  wallet.cards.forEach(card=>{
+  wallet.cards.forEach(card => {
 
     const panel = document.createElement("div");
+
     panel.className = "panel";
 
     const visual = document.createElement("div");
 
     visual.className =
-      `card ${card.network}`+
-      (card.status==="inactive"?" inactive":"");
+      `card ${card.network}` +
+      (card.status === "inactive"
+        ? " inactive"
+        : "");
 
     visual.innerHTML = `
       <div class="card-top">
         <strong>GoldenPay</strong>
-        <small>DEMO</small>
+        <small>DEMO · NFC</small>
       </div>
 
       <div class="card-number"></div>
 
       <div class="card-bottom">
-
         <div>
           <small>DEMO CARDHOLDER</small>
           <div class="holder"></div>
@@ -1784,7 +1348,6 @@ function renderCards(){
         </div>
 
         <div class="network"></div>
-
       </div>
     `;
 
@@ -1797,14 +1360,15 @@ function renderCards(){
     visual.querySelector(".expiry")
       .textContent = card.expiry;
 
-    const network = visual.querySelector(".network");
+    const network =
+      visual.querySelector(".network");
 
-    if(card.network==="mastercard"){
+    if (card.network === "mastercard") {
 
       network.innerHTML =
         '<div class="mc"><i></i><i></i></div>';
 
-    }else{
+    } else {
 
       network.textContent = "VISA";
     }
@@ -1812,30 +1376,36 @@ function renderCards(){
     const status = document.createElement("p");
 
     status.className =
-      card.status==="active"?"green":"muted";
+      card.status === "active"
+        ? "green"
+        : "muted";
 
     status.textContent =
-      card.status==="inactive"
-        ?"Deactivated"
-        :wallet.activeCardId===card.id
-          ?"Active · Default card"
-          :"Active";
+      card.status === "inactive"
+        ? "Deactivated"
+        : wallet.activeCardId === card.id
+          ? "Active · Default payment card"
+          : "Active";
 
     panel.append(visual,status);
 
     panel.appendChild(makeButton(
-      card.status==="active"?"Deactivate":"Activate",
+      card.status === "active"
+        ? "Deactivate"
+        : "Activate",
+
       "secondary",
-      async()=>{
+
+      async () => {
 
         const result = await api(
           "/api/cards/status",
           "POST",
           {
-            cardId:card.id,
-            status:card.status==="active"
-              ?"inactive"
-              :"active"
+            cardId: card.id,
+            status: card.status === "active"
+              ? "inactive"
+              : "active"
           }
         );
 
@@ -1843,18 +1413,23 @@ function renderCards(){
       }
     ));
 
-    if(card.status==="active" &&
-      wallet.activeCardId!==card.id){
+    if (
+      card.status === "active" &&
+      wallet.activeCardId !== card.id
+    ) {
 
       panel.appendChild(makeButton(
         "Set as default",
         "primary",
-        async()=>{
+
+        async () => {
 
           const result = await api(
             "/api/cards/select",
             "POST",
-            {cardId:card.id}
+            {
+              cardId: card.id
+            }
           );
 
           updateWallet(result.wallet);
@@ -1865,14 +1440,19 @@ function renderCards(){
     panel.appendChild(makeButton(
       "Delete card",
       "danger",
-      async()=>{
 
-        if(!confirm("Delete this demo card?"))return;
+      async () => {
+
+        if (!confirm(
+          "Delete this fictional card?"
+        )) return;
 
         const result = await api(
           "/api/cards/delete",
           "POST",
-          {cardId:card.id}
+          {
+            cardId: card.id
+          }
         );
 
         updateWallet(result.wallet);
@@ -1883,14 +1463,16 @@ function renderCards(){
   });
 }
 
-function addCard(){
+function addCard() {
 
-  busy($("createCardButton"),async()=>{
+  busy($("createCardButton"), async () => {
 
     const result = await api(
       "/api/cards/create",
       "POST",
-      {network:$("newNetwork").value}
+      {
+        network: $("newNetwork").value
+      }
     );
 
     updateWallet(result.wallet);
@@ -1899,617 +1481,423 @@ function addCard(){
   });
 }
 
-function renderPayCards(){
+function renderPayCards() {
 
-  ["tapCard","payCard"].forEach(id=>{
+  ["payCard","tapCard"].forEach(id => {
 
     const select = $(id);
+
     const previous = select.value;
 
     select.replaceChildren();
 
     wallet.cards
-      .filter(card=>card.status==="active")
-      .forEach(card=>{
+      .filter(card => card.status === "active")
+      .forEach(card => {
 
-        const option = document.createElement("option");
+        const option =
+          document.createElement("option");
 
         option.value = card.id;
 
         option.textContent =
-          `${card.network.toUpperCase()} DEMO · `+
+          `${card.network.toUpperCase()} DEMO · ` +
           card.number.slice(-4);
 
         select.appendChild(option);
       });
 
-    if([...select.options].some(
-      option=>option.value===previous
-    )){
+    if (
+      [...select.options].some(
+        option => option.value === previous
+      )
+    ) {
 
       select.value = previous;
 
-    }else{
+    } else {
 
       select.value = wallet.activeCardId || "";
     }
   });
 }
 
-async function selectCard(cardId){
+// ====================================
+// TRANSACTIONS
+// ====================================
 
-  if(!cardId){
-    throw new Error("Activate a demo card first.");
+function renderTransactions() {
+
+  const list = $("transactions");
+
+  list.replaceChildren();
+
+  if (!wallet.transactions.length) {
+
+    list.textContent = "No transactions yet.";
+
+    return;
   }
 
-  if(cardId===wallet.activeCardId)return;
+  wallet.transactions.forEach(tx => {
 
-  const result = await api(
-    "/api/cards/select",
-    "POST",
-    {cardId}
-  );
+    const row = document.createElement("div");
 
-  updateWallet(result.wallet);
+    row.className = "transaction";
+
+    const info = document.createElement("div");
+
+    const title = document.createElement("strong");
+
+    const date = document.createElement("div");
+
+    title.textContent =
+      tx.type === "sent"
+        ? `Paid ${tx.recipient}`
+        : tx.type === "received"
+          ? `From ${tx.sender}`
+          : "Demo funding";
+
+    date.className = "muted";
+
+    date.textContent =
+      new Date(tx.date).toLocaleString();
+
+    info.append(title,date);
+
+    const amount = document.createElement("strong");
+
+    amount.className =
+      tx.type === "sent" ? "" : "green";
+
+    amount.textContent =
+      `${tx.type === "sent" ? "−" : "+"}` +
+      money(tx.amount);
+
+    row.append(info,amount);
+
+    list.appendChild(row);
+  });
 }
 
-// ========================================
-// REGISTRATION
-// ========================================
+// ====================================
+// SOCKET CONNECTION
+// ====================================
 
-function enterWallet(data){
+function connectSocket() {
+
+  if (socket) {
+    socket.disconnect();
+  }
+
+  socket = io({
+    auth: { token }
+  });
+
+  socket.on("connect", () => {
+
+    $("connection").textContent =
+      "● Live connection";
+  });
+
+  socket.on("disconnect", () => {
+
+    $("connection").textContent =
+      "Reconnecting...";
+  });
+
+  socket.on("connect_error", () => {
+
+    $("connection").textContent =
+      "Connection unavailable";
+  });
+
+  socket.on("wallet:update", updateWallet);
+
+  socket.on("tap:paired", data => {
+
+    if (data.status !== "armed") return;
+
+    if (activeRequest?.id === data.paymentId) {
+
+      receiverPair = data;
+
+      $("receiverPairBox")
+        .classList.remove("hidden");
+
+      $("receiverPayerName").textContent =
+        `${data.payer} · ${money(data.amount)}`;
+
+      $("receiveStatus").textContent =
+        "Ready for contactless payment";
+
+      $("receiveDetails").textContent =
+        "Payer authorized. Bring the phones together.";
+
+      updatePairCountdowns();
+    }
+  });
+
+  socket.on("tap:cancelled", data => {
+
+    if (tapPair?.pairId === data.pairId) {
+
+      resetTap();
+
+      toast("Tap authorization ended.");
+    }
+
+    if (receiverPair?.pairId === data.pairId) {
+
+      resetReceiverPair();
+    }
+  });
+
+  socket.on("tap:completed", data => {
+
+    if (tapPair?.pairId === data.pairId) {
+
+      resetTap();
+    }
+
+    if (receiverPair?.pairId === data.pairId) {
+
+      resetReceiverPair();
+    }
+  });
+
+  socket.on("payment:completed", data => {
+
+    if (activeRequest?.id === data.paymentId) {
+
+      resetTerminal();
+    }
+
+    if (selectedPayment?.id === data.paymentId) {
+
+      closePayment();
+    }
+
+    if (tapPair?.paymentId === data.paymentId) {
+
+      resetTap();
+    }
+
+    showSuccess(data);
+  });
+}
+
+// ====================================
+// REGISTRATION
+// ====================================
+
+function enterWallet(data) {
 
   updateWallet(data);
 
   $("registration").classList.add("hidden");
+
   $("walletApp").classList.remove("hidden");
+
   $("navigation").classList.remove("hidden");
 
   $("nfcSupport").textContent =
-    window.isSecureContext && "NDEFReader" in window
-      ?"Web NFC available."
-      :"Web NFC unavailable on this browser.";
-
-  $("cameraSupport").textContent =
     window.isSecureContext &&
-    navigator.mediaDevices?.getUserMedia
-      ?"Camera API available."
-      :"Camera API unavailable.";
-
-  $("vibrationSupport").textContent =
-    "vibrate" in navigator
-      ?"Vibration API available."
-      :"Vibration API unavailable.";
+    "NDEFReader" in window
+      ? "Web NFC available on this browser."
+      : "Web NFC unavailable. Use Android Chrome over HTTPS.";
 
   connectSocket();
 
   showPage("home");
 
-  const url = new URL(location.href);
+  clearInterval(pairTimer);
 
-  if(url.searchParams.has("pay") ||
-    url.searchParams.has("wallet")){
+  pairTimer = setInterval(
+    updatePairCountdowns,
+    500
+  );
 
-    const payload = location.href;
+  const id = parsePaymentId(location.href);
 
-    history.replaceState({}, "", location.pathname);
+  if (id) {
 
-    resolveQR(payload,"link");
+    history.replaceState(
+      {},
+      "",
+      location.pathname
+    );
+
+    loadPayment(id,"link");
   }
 }
 
-$("registerForm").addEventListener("submit",async event=>{
+$("registerForm").addEventListener(
+  "submit",
+  async event => {
 
-  event.preventDefault();
+    event.preventDefault();
 
-  unlockAudio();
+    const button =
+      event.target.querySelector("button");
 
-  await busy(
-    event.target.querySelector("button"),
-    async()=>{
+    await busy(button, async () => {
+
+      unlockAudio();
 
       const result = await api(
         "/api/wallet/create",
         "POST",
-        {name:$("name").value.trim()}
+        {
+          name: $("name").value.trim()
+        }
       );
 
       token = result.token;
 
-      localStorage.setItem("goldenpay_token",token);
+      localStorage.setItem(
+        "goldenpay_token",
+        token
+      );
 
       enterWallet(result.wallet);
-    }
-  );
-});
+    });
+  }
+);
 
-// ========================================
-// MANUAL DEMO FUNDING
-// ========================================
+// ====================================
+// TOP UP
+// ====================================
 
-function fillDemoCard(){
+function fillDemoCard() {
 
-  $("fundingNumber").value = "DEMO 0000 0000 0001";
-  $("fundingHolder").value = wallet.name.toUpperCase();
+  $("fundingNumber").value =
+    "DEMO 0000 0000 0001";
+
+  $("fundingHolder").value =
+    wallet.name.toUpperCase();
+
   $("fundingExpiry").value = "12/99";
+
   $("fundingCode").value = "TEST";
 }
 
-$("topupForm").addEventListener("submit",async event=>{
+$("topupForm").addEventListener(
+  "submit",
+  async event => {
 
-  event.preventDefault();
+    event.preventDefault();
 
-  unlockAudio();
+    unlockAudio();
 
-  await busy(
-    event.target.querySelector('button[type="submit"]'),
-    async()=>{
+    await busy(
+      event.target.querySelector(
+        'button[type="submit"]'
+      ),
 
-      const result = await api(
-        "/api/wallet/topup",
-        "POST",
-        {
-          amount:$("topupAmount").value,
-          confirmed:true,
-          card:{
-            number:$("fundingNumber").value.trim(),
-            holder:$("fundingHolder").value.trim(),
-            expiry:$("fundingExpiry").value,
-            securityCode:$("fundingCode").value,
-            network:$("fundingNetwork").value
-          }
-        }
-      );
+      async () => {
 
-      updateWallet(result.wallet);
-
-      event.target.reset();
-
-      showSuccess(result);
-    }
-  );
-});
-
-// ========================================
-// CONTACTLESS TOPUP
-// ========================================
-
-function setTopupAmount(amount){
-
-  $("contactlessAmount").value = amount;
-}
-
-function startTopup(){
-
-  if(activeTopup || topupStarting || topupProcessing)return;
-
-  unlockAudio();
-
-  busy($("startTopupButton"),async()=>{
-
-    topupStarting = true;
-
-    try{
-
-      const amount = $("contactlessAmount").value;
-
-      if(!validAmount(amount)){
-        throw new Error("Enter a valid amount.");
-      }
-
-      if(!confirm(
-        `Add ${money(amount)} in fictional funds? `+
-        "No real card will be charged."
-      ))return;
-
-      const result = await api(
-        "/api/topup/contactless/start",
-        "POST",
-        {amount,confirmed:true}
-      );
-
-      if(currentPage!=="contactlessTopup" ||
-        document.hidden){
-
-        await api(
-          "/api/topup/contactless/cancel",
+        const result = await api(
+          "/api/wallet/topup",
           "POST",
-          {topupId:result.topupId}
+          {
+            amount: $("topupAmount").value,
+            confirmed: true,
+
+            card: {
+              number:
+                $("fundingNumber").value.trim(),
+
+              holder:
+                $("fundingHolder").value.trim(),
+
+              expiry:
+                $("fundingExpiry").value,
+
+              securityCode:
+                $("fundingCode").value,
+
+              network:
+                $("fundingNetwork").value
+            }
+          }
         );
 
-        return;
-      }
-
-      activeTopup = result;
-
-      $("topupSetup").classList.add("hidden");
-      $("topupTerminal").classList.remove("hidden");
-
-      $("topupDisplayAmount").textContent =
-        money(result.amount);
-
-      $("topupStatus").textContent =
-        "Ready for demo tag";
-
-      $("topupDetails").textContent =
-        "Activate NFC or simulate a test tap.";
-
-      clearInterval(topupTimer);
-
-      updateTopupCountdown();
-
-      topupTimer = setInterval(
-        updateTopupCountdown,500
-      );
-
-    }finally{
-
-      topupStarting = false;
-    }
-  });
-}
-
-function updateTopupCountdown(){
-
-  if(!activeTopup)return;
-
-  const seconds = secondsRemaining(
-    activeTopup.expiresAt
-  );
-
-  $("topupCountdown").textContent =
-    `Expires in ${formatCountdown(seconds)}`;
-
-  if(!seconds && !topupProcessing){
-
-    resetTopup();
-
-    toast("Funding session expired.");
-  }
-}
-
-function resetTopup(){
-
-  activeTopup = null;
-
-  stopTopupScanner();
-
-  clearInterval(topupTimer);
-
-  $("topupTerminal").classList.add("hidden");
-  $("topupSetup").classList.remove("hidden");
-
-  $("simulateTopupButton").disabled = false;
-}
-
-async function cancelTopup(silent=false){
-
-  if(topupProcessing){
-
-    if(!silent)toast("Funding is processing.");
-
-    return;
-  }
-
-  const session = activeTopup;
-
-  resetTopup();
-
-  if(!session)return;
-
-  try{
-
-    await api(
-      "/api/topup/contactless/cancel",
-      "POST",
-      {topupId:session.topupId}
-    );
-
-    if(!silent)toast("Top-up cancelled.");
-
-  }catch(error){
-
-    if(!silent)toast(error.message);
-  }
-}
-
-// ========================================
-// DEMO NFC TAG VALIDATION
-// ========================================
-
-function isDemoTag(event){
-
-  try{
-
-    return [...event.message.records].some(record=>{
-
-      if(record.recordType!=="text")return false;
-
-      const text = new TextDecoder(
-        record.encoding || "utf-8"
-      ).decode(record.data);
-
-      return text.trim()==="GOLDENPAY-DEMO-TAG";
-    });
-
-  }catch{
-
-    return false;
-  }
-}
-
-function supportsNFC(){
-
-  return window.isSecureContext &&
-    "NDEFReader" in window;
-}
-
-// ========================================
-// CONTACTLESS TOPUP NFC SCANNER
-// ========================================
-
-async function scanTopup(){
-
-  if(!activeTopup || topupProcessing)return;
-
-  if(!supportsNFC()){
-
-    toast("Web NFC requires a supported Android browser and HTTPS.");
-
-    return;
-  }
-
-  if(document.hidden)return;
-
-  unlockAudio();
-
-  stopNFC();
-  stopTopupScanner();
-
-  const controller = new AbortController();
-
-  topupScanner = controller;
-
-  try{
-
-    const reader = new NDEFReader();
-
-    reader.addEventListener("reading",event=>{
-
-      if(topupScanner!==controller || !activeTopup)return;
-
-      if(!isDemoTag(event)){
-
-        $("topupStatus").textContent =
-          "Unsupported tag";
-
-        $("topupDetails").textContent =
-          "Use a programmed GoldenPay demo tag.";
-
-        return;
-      }
-
-      processTopup("demo_tag");
-    });
-
-    reader.addEventListener("readingerror",()=>{
-
-      if(topupScanner!==controller)return;
-
-      $("topupStatus").textContent =
-        "Unreadable NFC tag";
-
-      $("topupDetails").textContent =
-        "Use a programmed demo tag or simulation.";
-    });
-
-    await reader.scan({signal:controller.signal});
-
-    if(topupScanner!==controller)return;
-
-    $("topupOrb").classList.add("scanning");
-
-    $("topupStatus").textContent =
-      "NFC scanner active";
-
-    $("topupDetails").textContent =
-      "Waiting for your programmed demo tag.";
-
-    $("topupScanButton").disabled = true;
-
-    $("topupScanButton").textContent =
-      "Waiting for demo tag...";
-
-  }catch(error){
-
-    if(topupScanner===controller){
-
-      stopTopupScanner();
-
-      $("topupStatus").textContent =
-        "NFC unavailable";
-
-      $("topupDetails").textContent =
-        error.message;
-
-      toast(error.message);
-    }
-  }
-}
-
-function stopTopupScanner(){
-
-  if(topupScanner){
-
-    topupScanner.abort();
-    topupScanner = null;
-  }
-
-  $("topupOrb").classList.remove("scanning");
-
-  $("topupScanButton").disabled = false;
-
-  $("topupScanButton").textContent =
-    "Activate NFC scanner";
-}
-
-// ========================================
-// COMPLETE CONTACTLESS TOPUP
-// ========================================
-
-async function processTopup(trigger){
-
-  if(!activeTopup || topupProcessing)return;
-
-  if(currentPage!=="contactlessTopup" ||
-    document.hidden)return;
-
-  if(Date.now()>=activeTopup.expiresAt){
-
-    resetTopup();
-
-    toast("Funding session expired.");
-
-    return;
-  }
-
-  topupProcessing = true;
-
-  const session = activeTopup;
-
-  stopTopupScanner();
-
-  $("topupScanButton").disabled = true;
-  $("simulateTopupButton").disabled = true;
-
-  $("topupStatus").textContent =
-    "Processing demo funding";
-
-  $("topupDetails").textContent =
-    "Updating your wallet...";
-
-  try{
-
-    const result = await api(
-      "/api/topup/contactless/detect",
-      "POST",
-      {
-        topupId:session.topupId,
-        trigger
+        updateWallet(result.wallet);
+
+        showSuccess({
+          paymentId: result.receipt.id,
+          amount: result.receipt.amount,
+          reference: result.receipt.reference,
+          role: "topup"
+        });
+
+        event.target.reset();
       }
     );
-
-    updateWallet(result.wallet);
-
-    resetTopup();
-
-    $("contactlessAmount").value = "";
-
-    showSuccess(result);
-
-  }catch(error){
-
-    if(!error.status && activeTopup){
-
-      $("topupStatus").textContent =
-        "Connection interrupted";
-
-      $("topupDetails").textContent =
-        "Retry the same funding session.";
-
-      $("topupScanButton").disabled = false;
-      $("simulateTopupButton").disabled = false;
-
-    }else{
-
-      resetTopup();
-    }
-
-    toast(error.message);
-
-  }finally{
-
-    topupProcessing = false;
   }
-}
+);
 
-function simulateTopup(){
+// ====================================
+// RECEIVE PAYMENT
+// ====================================
 
-  if(!activeTopup)return;
-
-  if(!confirm(
-    `Credit ${money(activeTopup.amount)} `+
-    "in fictional funds using a simulated tap?"
-  ))return;
+function createPayment() {
 
   unlockAudio();
 
-  processTopup("simulation");
-}
-
-// ========================================
-// RECEIVER MODE
-// ========================================
-
-function createPayment(){
-
-  unlockAudio();
-
-  busy($("requestButton"),async()=>{
+  busy($("requestButton"), async () => {
 
     const amount = $("receiveAmount").value;
 
-    if(!validAmount(amount)){
+    if (!validAmount(amount)) {
+
       throw new Error("Enter a valid amount.");
     }
 
     activeRequest = await api(
       "/api/payment/request",
       "POST",
-      {
-        amount,
-        description:$("receiveDescription").value.trim(),
-        contactless:true
-      }
+      { amount }
     );
 
     $("terminalAmount").textContent =
       money(activeRequest.amount);
 
-    $("terminalDescription").textContent =
-      activeRequest.description || "";
+    $("pairingCode").textContent =
+      activeRequest.pairingCode || "------";
 
-    $("qrCode").src = activeRequest.qrCode;
+    $("qrCode").src =
+      activeRequest.qrCode;
 
     $("requestForm").classList.add("hidden");
+
     $("terminal").classList.remove("hidden");
 
-    resetReceiverStatus();
+    resetReceiverPair();
 
     clearInterval(countdownTimer);
 
-    updateReceiveCountdown();
+    updateCountdown();
 
     countdownTimer = setInterval(
-      updateReceiveCountdown,1000
+      updateCountdown,
+      1000
     );
-
-    loadRequests();
   });
 }
 
-function updateReceiveCountdown(){
+function updateCountdown() {
 
-  if(!activeRequest)return;
+  if (!activeRequest) return;
 
-  const seconds = secondsRemaining(
-    activeRequest.expiresAt
-  );
+  const seconds =
+    secondsRemaining(activeRequest.expiresAt);
 
   $("countdown").textContent =
-    `Expires in ${formatCountdown(seconds)}`;
+    `Request expires in ${formatCountdown(seconds)}`;
 
-  if(!seconds){
+  if (!seconds) {
 
     resetTerminal();
 
@@ -2517,411 +1905,386 @@ function updateReceiveCountdown(){
   }
 }
 
-function resetReceiverStatus(){
+function resetReceiverPair() {
 
-  $("receiverMatched").classList.add("hidden");
+  receiverPair = null;
+
+  $("receiverPairBox")
+    .classList.add("hidden");
 
   $("receiveStatus").textContent =
-    "Waiting for payment";
+    "Waiting for payer";
 
   $("receiveDetails").textContent =
-    "Scan the QR or use contactless demo mode.";
+    "Ask the payer to enter your pairing code.";
 }
 
-function resetTerminal(){
+function resetTerminal() {
 
   activeRequest = null;
 
   clearInterval(countdownTimer);
 
-  resetReceiverStatus();
+  if (writerController) {
+
+    writerController.abort();
+  }
+
+  resetReceiverPair();
 
   $("terminal").classList.add("hidden");
+
   $("requestForm").classList.remove("hidden");
 
   $("receiveAmount").value = "";
-  $("receiveDescription").value = "";
 }
 
-async function cancelPayment(){
+async function cancelPayment() {
 
-  if(!activeRequest)return;
+  if (!activeRequest) return;
 
-  try{
+  try {
 
     await api(
       "/api/payment/cancel",
       "POST",
-      {paymentId:activeRequest.id}
+      {
+        paymentId: activeRequest.id
+      }
     );
 
     resetTerminal();
 
-    loadRequests();
+    toast("Payment cancelled.");
 
-    toast("Payment request cancelled.");
-
-  }catch(error){
+  } catch (error) {
 
     toast(error.message);
   }
 }
 
-function copyPayment(){
+async function copyPairingCode() {
 
-  if(activeRequest){
-    copyText(activeRequest.paymentLink);
+  if (!activeRequest) return;
+
+  try {
+
+    await navigator.clipboard.writeText(
+      activeRequest.pairingCode
+    );
+
+    toast("Pairing code copied.");
+
+  } catch {
+
+    toast("Read the pairing code from the screen.");
   }
 }
 
-async function loadRequests(){
+async function copyPayment() {
 
-  try{
+  if (!activeRequest) return;
 
-    const requests = await api("/api/wallet/requests");
+  try {
 
-    const list = $("requestHistory");
+    await navigator.clipboard.writeText(
+      activeRequest.paymentLink
+    );
 
-    list.replaceChildren();
+    toast("Payment link copied.");
 
-    if(!requests.length){
+  } catch {
 
-      list.textContent = "No payment requests yet.";
-
-      return;
-    }
-
-    requests.slice(0,15).forEach(request=>{
-
-      const row = document.createElement("div");
-      row.className = "transaction";
-
-      const info = document.createElement("div");
-
-      const title = document.createElement("strong");
-      title.textContent = money(request.amount);
-
-      const detail = document.createElement("div");
-      detail.className = "muted";
-
-      detail.textContent = request.description ||
-        new Date(request.createdAt).toLocaleString();
-
-      info.append(title,detail);
-
-      const status = document.createElement("span");
-
-      status.className =
-        request.status==="approved"?"green":"muted";
-
-      status.textContent = request.status;
-
-      row.append(info,status);
-
-      list.appendChild(row);
-    });
-
-  }catch(error){
-
-    toast(error.message);
+    toast("Clipboard unavailable. Use the QR code.");
   }
 }
 
-// ========================================
-// CONTACTLESS PAYMENTS
-// ========================================
+// ====================================
+// TAP PAIRING
+// ====================================
 
-function startContactless(){
+function pairTap() {
 
-  if(tapStarting || tapProcessing || activeTap)return;
+  if (pairingInProgress || tapProcessing) return;
 
-  unlockAudio();
+  busy($("pairButton"), async () => {
 
-  busy($("startTapButton"),async()=>{
+    pairingInProgress = true;
 
-    tapStarting = true;
+    unlockAudio();
 
-    try{
+    try {
+
+      if (tapPair) {
+
+        throw new Error(
+          "Cancel the current authorization first."
+        );
+      }
 
       const amount = $("tapAmount").value;
 
-      if(!validAmount(amount)){
-        throw new Error("Enter a valid amount.");
+      const pairingCode =
+        $("tapCode").value.trim();
+
+      const cardId =
+        $("tapCard").value;
+
+      if (!validAmount(amount)) {
+
+        throw new Error(
+          "Enter a valid payment amount."
+        );
       }
 
-      if(Number(amount)>wallet.balance){
-        throw new Error("Insufficient demo balance.");
+      if (!/^\d{6}$/.test(pairingCode)) {
+
+        throw new Error(
+          "Enter the receiver's six-digit code."
+        );
       }
 
-      await selectCard($("tapCard").value);
+      if (!cardId) {
 
-      const result = await api(
-        "/api/tap/start",
+        throw new Error(
+          "Activate a demo card first."
+        );
+      }
+
+      if (Number(amount) > wallet.balance) {
+
+        throw new Error(
+          "Insufficient demo balance."
+        );
+      }
+
+      const payment = await api(
+        "/api/tap/lookup",
         "POST",
-        {amount,confirmed:true}
+        { pairingCode }
       );
 
-      if(currentPage!=="pay" || document.hidden){
+      if (Number(amount) !== payment.amount) {
+
+        throw new Error(
+          `Amount mismatch. Receiver requested ` +
+          money(payment.amount)
+        );
+      }
+
+      if (!confirm(
+        `Authorize ${money(amount)} in fictional ` +
+        `funds to ${payment.merchant}?\n\n` +
+        `Any NFC detection during the authorization ` +
+        `may trigger this demo transfer.`
+      )) {
+
+        return;
+      }
+
+      if (cardId !== wallet.activeCardId) {
+
+        const result = await api(
+          "/api/cards/select",
+          "POST",
+          { cardId }
+        );
+
+        updateWallet(result.wallet);
+      }
+
+      const pair = await api(
+        "/api/tap/pair",
+        "POST",
+        {
+          paymentId: payment.id,
+          pairingCode,
+          amount,
+          confirmed: true
+        }
+      );
+
+      if (currentPage !== "pay" || document.hidden) {
 
         await api(
           "/api/tap/cancel",
           "POST",
-          {tapId:result.tapId}
+          {
+            pairId: pair.pairId
+          }
         );
 
         return;
       }
 
-      if(!confirm(
-        `Authorize ${money(result.amount)} in `+
-        `fictional funds to ${result.merchant}?`
-      )){
+      tapPair = pair;
 
-        await api(
-          "/api/tap/cancel",
-          "POST",
-          {tapId:result.tapId}
-        );
+      $("tapForm").classList.add("hidden");
 
-        return;
-      }
-
-      activeTap = result;
-
-      $("payForm").classList.add("hidden");
-      $("tapTerminal").classList.remove("hidden");
-
-      $("tapDisplayAmount").textContent =
-        money(result.amount);
+      $("tapReady").classList.remove("hidden");
 
       $("tapMerchant").textContent =
-        result.merchant;
+        pair.merchant;
+
+      $("tapDisplayAmount").textContent =
+        money(pair.amount);
 
       $("scanStatus").textContent =
-        "Ready to tap";
+        "Payment authorized";
 
       $("scanDetails").textContent =
-        "Activate the scanner or simulate a demo tap.";
+        "Activate NFC and bring the phones together.";
 
-      clearInterval(tapTimer);
+      updatePairCountdowns();
 
-      updateTapCountdown();
+      toast("Payment paired successfully.");
 
-      tapTimer = setInterval(
-        updateTapCountdown,500
-      );
+    } finally {
 
-    }finally{
-
-      tapStarting = false;
+      pairingInProgress = false;
     }
   });
 }
 
-function updateTapCountdown(){
+function updatePairCountdowns() {
 
-  if(!activeTap)return;
+  if (tapPair) {
 
-  const seconds = secondsRemaining(activeTap.expiresAt);
+    const seconds =
+      secondsRemaining(tapPair.expiresAt);
 
-  $("tapCountdown").textContent =
-    `Expires in ${formatCountdown(seconds)}`;
+    $("tapCountdown").textContent =
+      `Authorization expires in ${formatCountdown(seconds)}`;
 
-  if(!seconds && !tapProcessing){
+    if (!seconds && !tapProcessing) {
 
-    resetTap();
+      resetTap();
 
-    toast("Contactless session expired.");
+      toast("Tap authorization expired.");
+    }
+  }
+
+  if (receiverPair) {
+
+    const seconds =
+      secondsRemaining(receiverPair.expiresAt);
+
+    $("receiverPairCountdown").textContent =
+      `Authorization expires in ${formatCountdown(seconds)}`;
+
+    if (!seconds) {
+
+      resetReceiverPair();
+    }
   }
 }
 
-function resetTap(){
+function resetTap() {
 
-  activeTap = null;
+  tapPair = null;
 
   stopNFC();
 
-  clearInterval(tapTimer);
+  $("tapReady").classList.add("hidden");
 
-  $("tapTerminal").classList.add("hidden");
-  $("payForm").classList.remove("hidden");
+  $("tapForm").classList.remove("hidden");
 
   $("simulateButton").disabled = false;
+
+  $("activateTapButton").disabled = false;
 }
 
-async function cancelTap(silent=false){
+async function cancelTap(silent = false) {
 
-  if(tapProcessing){
+  if (tapProcessing) {
 
-    if(!silent)toast("Payment is processing.");
+    if (!silent) {
+      toast("Payment is processing.");
+    }
 
     return;
   }
 
-  const tap = activeTap;
+  const pair = tapPair;
 
   resetTap();
 
-  if(!tap)return;
+  if (!pair) return;
 
-  try{
+  try {
 
     await api(
       "/api/tap/cancel",
       "POST",
-      {tapId:tap.tapId}
+      {
+        pairId: pair.pairId
+      }
     );
 
-    if(!silent)toast("Payment cancelled.");
+    if (!silent) {
+      toast("Authorization cancelled.");
+    }
 
-  }catch(error){
+  } catch (error) {
 
-    if(!silent)toast(error.message);
-  }
-}
-
-async function scanNFC(){
-
-  if(!activeTap || tapProcessing)return;
-
-  if(!supportsNFC()){
-
-    toast("Web NFC requires a supported Android browser and HTTPS.");
-
-    return;
-  }
-
-  if(document.hidden)return;
-
-  unlockAudio();
-
-  stopTopupScanner();
-  stopNFC();
-
-  const controller = new AbortController();
-
-  scanner = controller;
-
-  try{
-
-    const reader = new NDEFReader();
-
-    reader.addEventListener("reading",event=>{
-
-      if(scanner!==controller || !activeTap)return;
-
-      if(!isDemoTag(event)){
-
-        $("scanStatus").textContent =
-          "Unsupported tag";
-
-        $("scanDetails").textContent =
-          "Use a programmed GoldenPay demo tag.";
-
-        return;
-      }
-
-      processTap("demo_tag");
-    });
-
-    reader.addEventListener("readingerror",()=>{
-
-      if(scanner!==controller)return;
-
-      $("scanStatus").textContent =
-        "Unreadable NFC tag";
-
-      $("scanDetails").textContent =
-        "Use a programmed demo tag or simulation.";
-    });
-
-    await reader.scan({signal:controller.signal});
-
-    if(scanner!==controller)return;
-
-    $("scanOrb").classList.add("scanning");
-
-    $("scanStatus").textContent =
-      "NFC active";
-
-    $("scanDetails").textContent =
-      "Waiting for a GoldenPay demo tag.";
-
-    $("scanButton").disabled = true;
-
-    $("scanButton").textContent =
-      "NFC scanner active";
-
-  }catch(error){
-
-    if(scanner===controller){
-
-      stopNFC();
-
-      $("scanStatus").textContent =
-        "NFC unavailable";
-
-      $("scanDetails").textContent =
-        error.message;
-
+    if (!silent) {
       toast(error.message);
     }
   }
 }
 
-function stopNFC(){
+// ====================================
+// NFC TRIGGERED DEMO PAYMENT
+// ====================================
 
-  if(scanner){
+async function processTap(trigger) {
 
-    scanner.abort();
-    scanner = null;
+  if (!tapPair || tapProcessing) return;
+
+  if (currentPage !== "pay" || document.hidden) {
+    return;
   }
 
-  $("scanOrb").classList.remove("scanning");
-
-  $("scanButton").disabled = false;
-
-  $("scanButton").textContent =
-    "Activate NFC scanner";
-}
-
-async function processTap(trigger){
-
-  if(!activeTap || tapProcessing)return;
-
-  if(currentPage!=="pay" || document.hidden)return;
-
-  if(Date.now()>=activeTap.expiresAt){
+  if (Date.now() >= tapPair.expiresAt) {
 
     resetTap();
 
-    toast("Contactless session expired.");
+    toast("Authorization expired.");
 
     return;
   }
 
   tapProcessing = true;
 
-  const tap = activeTap;
+  const pair = tapPair;
 
   stopNFC();
 
-  $("scanButton").disabled = true;
   $("simulateButton").disabled = true;
 
+  $("activateTapButton").disabled = true;
+
   $("scanStatus").textContent =
-    "Processing payment";
+    trigger === "simulation"
+      ? "Simulated tap detected"
+      : "NFC detected";
 
   $("scanDetails").textContent =
-    "Updating fictional balances...";
+    "Processing authorized demo payment...";
 
-  try{
+  try {
+
+    navigator.vibrate?.(70);
+
+  } catch {}
+
+  try {
 
     const result = await api(
       "/api/tap/detect",
       "POST",
       {
-        tapId:tap.tapId,
+        pairId: pair.pairId,
         trigger
       }
     );
@@ -2932,1256 +2295,770 @@ async function processTap(trigger){
 
     $("tapAmount").value = "";
 
+    $("tapCode").value = "";
+
     showSuccess(result);
 
-  }catch(error){
+  } catch (error) {
 
-    if(!error.status && activeTap){
+    // A retry uses the same pairing identifier.
+    // The server prevents duplicate transactions.
+
+    if (!error.status && tapPair) {
 
       $("scanStatus").textContent =
         "Connection interrupted";
 
       $("scanDetails").textContent =
-        "Reconnect and retry.";
+        "Check your connection before retrying.";
 
-      $("scanButton").disabled = false;
       $("simulateButton").disabled = false;
 
-    }else{
+      $("activateTapButton").disabled = false;
+
+    } else {
 
       resetTap();
+
+      $("scanStatus").textContent =
+        "Payment unsuccessful";
+
+      $("scanDetails").textContent =
+        error.message;
     }
 
     toast(error.message);
 
-  }finally{
+  } finally {
 
     tapProcessing = false;
   }
 }
 
-function simulateTap(){
+function simulateTap() {
 
-  if(!activeTap)return;
+  if (!tapPair) {
 
-  if(!confirm("Complete this fictional payment?"))return;
+    toast("Authorize a demo payment first.");
+
+    return;
+  }
+
+  if (!confirm(
+    "Simulate an NFC tap? This will execute " +
+    "the authorized fictional transfer without " +
+    "physical NFC detection."
+  )) return;
 
   unlockAudio();
 
   processTap("simulation");
 }
 
-// ========================================
-// PERSONAL WALLET QR
-// ========================================
+// ====================================
+// NFC SUPPORT
+// ====================================
 
-async function openPersonalQR(){
+function checkNFC() {
 
-  unlockAudio();
+  if (!window.isSecureContext) {
 
-  try{
+    toast("NFC requires HTTPS.");
 
-    personalQR = await api("/api/wallet/qr");
+    return false;
+  }
 
-    $("personalQRName").textContent =
-      personalQR.name;
+  if (!("NDEFReader" in window)) {
 
-    $("personalQRImage").src =
-      personalQR.qrCode;
+    toast("Open GoldenPay in Android Chrome.");
 
-    $("personalQROverlay").classList.remove("hidden");
+    return false;
+  }
 
-  }catch(error){
+  if (document.visibilityState !== "visible") {
 
-    toast(error.message);
+    toast("Keep GoldenPay visible on screen.");
+
+    return false;
+  }
+
+  return true;
+}
+
+function nfcError(error) {
+
+  switch(error.name) {
+
+    case "NotAllowedError":
+
+      return "NFC permission denied. Check Chrome permissions.";
+
+    case "NotReadableError":
+
+      return "NFC unavailable. Enable NFC in Android settings.";
+
+    case "NotSupportedError":
+
+      return "This device or NFC operation is unsupported.";
+
+    case "NetworkError":
+
+      return "NFC communication failed.";
+
+    case "AbortError":
+
+      return "NFC operation stopped.";
+
+    default:
+
+      return error.message || "Unknown NFC error.";
   }
 }
 
-function closePersonalQR(){
+// ====================================
+// WRITE NDEF TAG
+// ====================================
 
-  $("personalQROverlay").classList.add("hidden");
-}
+async function writeNFC() {
 
-function copyPersonalQR(){
+  if (!activeRequest || !checkNFC()) return;
 
-  if(personalQR){
-    copyText(personalQR.paymentLink);
-  }
-}
-
-// ========================================
-// CAMERA SCANNER
-// ========================================
-
-async function openScanner(){
-
-  if(!wallet)return;
-
-  if(paymentProcessing || tapProcessing ||
-    topupProcessing){
-
-    toast("Wait for the current transaction.");
-
-    return;
-  }
-
-  unlockAudio();
-
-  if(activeTap)await cancelTap(true);
-  if(activeTopup)await cancelTopup(true);
+  if (!confirm(
+    "Program your own writable demo NFC tag?"
+  )) return;
 
   stopNFC();
-  stopTopupScanner();
-  closeScanner();
 
-  $("scannerOverlay").classList.remove("hidden");
+  if (writerController) {
 
-  $("cameraStatus").textContent =
-    "Starting camera...";
-
-  if(typeof jsQR!=="function"){
-
-    $("cameraStatus").textContent =
-      "QR decoder unavailable. Refresh and try again.";
-
-    return;
+    writerController.abort();
   }
 
-  if(!window.isSecureContext ||
-    !navigator.mediaDevices?.getUserMedia){
+  const controller = new AbortController();
 
-    $("cameraStatus").textContent =
-      "Camera unavailable. Try uploading a QR image.";
+  writerController = controller;
 
-    return;
-  }
+  const request = activeRequest;
 
-  const generation = ++cameraGeneration;
+  const timeout = setTimeout(
+    () => controller.abort(),
+    30000
+  );
 
-  try{
+  try {
 
-    const stream = await navigator.mediaDevices
-      .getUserMedia({
-        audio:false,
-        video:{
-          facingMode:{ideal:"environment"},
-          width:{ideal:1280},
-          height:{ideal:720}
+    const writer = new NDEFReader();
+
+    toast("Hold a writable NFC tag near your phone.");
+
+    await writer.write({
+      records: [
+        {
+          recordType: "text",
+          data: request.payload
         }
-      });
+      ]
+    },{
+      overwrite: true,
+      signal: controller.signal
+    });
 
-    if(generation!==cameraGeneration ||
-      document.hidden){
+    toast("GoldenPay demo tag programmed.");
 
-      stream.getTracks().forEach(track=>track.stop());
+  } catch (error) {
 
-      return;
+    toast(nfcError(error));
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    if (writerController === controller) {
+
+      writerController = null;
     }
-
-    cameraStream = stream;
-
-    const video = $("cameraVideo");
-
-    video.srcObject = stream;
-
-    await video.play();
-
-    if(generation!==cameraGeneration)return;
-
-    cameraScanning = true;
-    lastScanTime = 0;
-
-    $("cameraStatus").textContent =
-      "Looking for a GoldenPay QR code...";
-
-    cameraFrame = requestAnimationFrame(scanCameraFrame);
-
-  }catch(error){
-
-    if(generation!==cameraGeneration)return;
-
-    stopCamera();
-
-    $("cameraStatus").textContent =
-      error.name==="NotAllowedError"
-        ?"Camera permission denied."
-        :"Camera unavailable. Try a QR image.";
   }
 }
 
-function scanCameraFrame(timestamp){
+// ====================================
+// PAYMENT IDENTIFIER
+// ====================================
 
-  if(!cameraScanning)return;
+function parsePaymentId(value) {
 
-  const video = $("cameraVideo");
-  const canvas = $("scanCanvas");
+  let text = String(value || "")
+    .replace(/\u0000/g,"")
+    .trim();
 
-  if(video.readyState>=2 &&
-    video.videoWidth>0 &&
-    timestamp-lastScanTime>=120){
+  if (text.startsWith("GOLDENPAY-DEMO:")) {
 
-    lastScanTime = timestamp;
+    text = text.slice(
+      "GOLDENPAY-DEMO:".length
+    );
 
-    try{
+  } else {
 
-      const scale = Math.min(1,900/video.videoWidth);
+    try {
 
-      canvas.width = Math.round(video.videoWidth*scale);
+      const url = new URL(text);
 
-      canvas.height = Math.round(video.videoHeight*scale);
+      if (url.origin !== location.origin) {
 
-      const context = canvas.getContext(
-        "2d",{willReadFrequently:true}
-      );
-
-      context.drawImage(
-        video,0,0,canvas.width,canvas.height
-      );
-
-      const pixels = context.getImageData(
-        0,0,canvas.width,canvas.height
-      );
-
-      const result = jsQR(
-        pixels.data,
-        pixels.width,
-        pixels.height,
-        {inversionAttempts:"attemptBoth"}
-      );
-
-      if(result?.data){
-
-        closeScanner();
-
-        resolveQR(result.data,"qr");
-
-        return;
+        return null;
       }
 
-    }catch{
+      text = url.searchParams.get("pay") || "";
 
-      stopCamera();
+    } catch {
 
-      $("cameraStatus").textContent =
-        "QR decoding failed.";
-
-      return;
+      // Raw payment identifiers are supported.
     }
   }
 
-  cameraFrame = requestAnimationFrame(scanCameraFrame);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    .test(text)
+      ? text
+      : null;
 }
 
-function stopCamera(){
+function readRecord(record) {
 
-  cameraGeneration++;
+  if (!record.data) return null;
 
-  cameraScanning = false;
+  try {
 
-  if(cameraFrame!==null){
+    const text = new TextDecoder(
+      record.encoding || "utf-8"
+    ).decode(record.data);
 
-    cancelAnimationFrame(cameraFrame);
+    return parsePaymentId(text);
 
-    cameraFrame = null;
+  } catch {
+
+    return null;
   }
-
-  if(cameraStream){
-
-    cameraStream.getTracks()
-      .forEach(track=>track.stop());
-
-    cameraStream = null;
-  }
-
-  $("cameraVideo").pause();
-  $("cameraVideo").srcObject = null;
 }
 
-function closeScanner(){
+// ====================================
+// NFC SCANNER V5
+// ====================================
 
-  stopCamera();
+async function scanNFC() {
 
-  $("scannerOverlay").classList.add("hidden");
+  if (!checkNFC()) return;
+
+  if (tapProcessing) return;
+
+  unlockAudio();
+
+  stopNFC();
+
+  if (writerController) {
+
+    writerController.abort();
+  }
+
+  const controller = new AbortController();
+
+  scanner = controller;
+
+  try {
+
+    const reader = new NDEFReader();
+
+    // Unreadable NFC detection.
+    // No tag contents are required for an
+    // already authorized sandbox transfer.
+
+    reader.addEventListener(
+      "readingerror",
+      async () => {
+
+        if (scanner !== controller) return;
+
+        if (tapPair) {
+
+          await processTap("readingerror");
+
+          return;
+        }
+
+        $("scanStatus").textContent =
+          "NFC detected";
+
+        $("scanDetails").textContent =
+          "No authorized tap payment. Pair with a " +
+          "receiver before using detection mode.";
+      }
+    );
+
+    // Successfully readable NFC detection.
+
+    reader.addEventListener(
+      "reading",
+      async event => {
+
+        if (scanner !== controller) return;
+
+        if (tapPair) {
+
+          await processTap("reading");
+
+          return;
+        }
+
+        $("scanStatus").textContent =
+          "NFC tag detected";
+
+        const records =
+          event.message.records;
+
+        for (const record of records) {
+
+          const id = readRecord(record);
+
+          if (id) {
+
+            stopNFC();
+
+            await loadPayment(id,"nfc");
+
+            return;
+          }
+        }
+
+        $("scanDetails").textContent =
+          "No GoldenPay payment request found.";
+      }
+    );
+
+    await reader.scan({
+      signal: controller.signal
+    });
+
+    if (scanner !== controller) return;
+
+    $("scanOrb").classList.add("scanning");
+
+    $("scanStatus").textContent =
+      tapPair
+        ? "Ready to tap"
+        : "NFC scanner active";
+
+    $("scanDetails").textContent =
+      tapPair
+        ? "Bring the phones together. Keep both screens unlocked."
+        : "Hold a programmed GoldenPay NFC tag near this phone.";
+
+  } catch (error) {
+
+    if (scanner === controller) {
+
+      stopNFC();
+
+      $("scanStatus").textContent =
+        "NFC unavailable";
+
+      $("scanDetails").textContent =
+        nfcError(error);
+
+      toast(nfcError(error));
+    }
+  }
 }
 
-// ========================================
-// QR IMAGE UPLOAD
-// ========================================
+function stopNFC() {
 
-$("qrImageInput").addEventListener("change",async event=>{
+  if (scanner) {
 
-  const file = event.target.files?.[0];
+    scanner.abort();
 
-  event.target.value = "";
-
-  if(!file)return;
-
-  if(typeof jsQR!=="function"){
-
-    toast("QR decoder unavailable.");
-
-    return;
+    scanner = null;
   }
 
-  if(!file.type.startsWith("image/") ||
-    file.size>15000000){
+  $("scanOrb").classList.remove("scanning");
 
-    toast("Select an image under 15 MB.");
+  $("scanStatus").textContent =
+    "NFC ready";
 
-    return;
+  $("scanDetails").textContent =
+    tapPair
+      ? "Activate NFC to trigger your authorized demo payment."
+      : "Authorize a payment or scan a programmed tag.";
+}
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (document.hidden) {
+
+      stopNFC();
+
+      if (writerController) {
+
+        writerController.abort();
+      }
+
+      if (tapPair && !tapProcessing) {
+
+        cancelTap(true);
+      }
+    }
   }
+);
 
-  stopCamera();
+// ====================================
+// STANDARD PAYMENT METHODS
+// ====================================
 
-  const objectURL = URL.createObjectURL(file);
+async function loadPayment(id, method = "link") {
 
-  try{
+  try {
 
-    const image = new Image();
+    if (tapPair) {
 
-    image.src = objectURL;
-
-    await image.decode();
-
-    const scale = Math.min(
-      1,1600/Math.max(image.width,image.height)
-    );
-
-    const canvas = $("scanCanvas");
-
-    canvas.width = Math.max(
-      1,Math.round(image.width*scale)
-    );
-
-    canvas.height = Math.max(
-      1,Math.round(image.height*scale)
-    );
-
-    const context = canvas.getContext("2d");
-
-    context.drawImage(
-      image,0,0,canvas.width,canvas.height
-    );
-
-    const pixels = context.getImageData(
-      0,0,canvas.width,canvas.height
-    );
-
-    const result = jsQR(
-      pixels.data,
-      pixels.width,
-      pixels.height,
-      {inversionAttempts:"attemptBoth"}
-    );
-
-    if(!result?.data){
-      throw new Error("No QR code found.");
+      throw new Error(
+        "Cancel your active tap authorization first."
+      );
     }
 
-    closeScanner();
-
-    await resolveQR(result.data,"qr");
-
-  }catch(error){
-
-    $("cameraStatus").textContent = error.message;
-
-    toast(error.message);
-
-  }finally{
-
-    URL.revokeObjectURL(objectURL);
-  }
-});
-
-// ========================================
-// QR RESOLUTION
-// ========================================
-
-async function resolveQR(payload,method="qr"){
-
-  if(qrProcessing || paymentProcessing ||
-    tapProcessing || topupProcessing)return;
-
-  qrProcessing = true;
-
-  try{
-
-    if(activeTap)await cancelTap(true);
-    if(activeTopup)await cancelTopup(true);
-
-    const result = await api(
-      "/api/qr/resolve",
-      "POST",
-      {payload}
+    const data = await api(
+      `/api/payment/${encodeURIComponent(id)}`
     );
 
-    selectedPayment = {
-      ...result,
-      method,
-      requestId:crypto.randomUUID()
-    };
+    if (data.status !== "pending") {
+
+      throw new Error(
+        "Payment expired or already completed."
+      );
+    }
+
+    if (data.ownPayment) {
+
+      throw new Error(
+        "Cannot pay your own wallet."
+      );
+    }
+
+    selectedPayment = data;
+
+    paymentMethod = method;
+
+    showPage("pay");
 
     $("merchantName").textContent =
-      result.merchant;
+      data.merchant;
 
-    $("paymentDescription").textContent =
-      result.description || "";
-
-    const isWallet = result.type==="wallet";
-
-    $("fixedAmountBox").classList.toggle(
-      "hidden",isWallet
-    );
-
-    $("customAmountBox").classList.toggle(
-      "hidden",!isWallet
-    );
-
-    $("transferNoteBox").classList.toggle(
-      "hidden",!isWallet
-    );
-
-    $("customAmount").value = "";
-    $("transferNote").value = "";
-
-    if(!isWallet){
-
-      $("payAmount").textContent =
-        money(result.amount);
-    }
+    $("payAmount").textContent =
+      money(data.amount);
 
     renderPayCards();
 
-    $("paymentOverlay").classList.remove("hidden");
+    $("paymentConfirm")
+      .classList.remove("hidden");
 
-  }catch(error){
+    $("paymentConfirm").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+  } catch (error) {
 
     toast(error.message);
-
-  }finally{
-
-    qrProcessing = false;
   }
 }
 
-function manualPayment(){
+function manualPayment() {
 
-  const payload = $("paymentInput").value.trim();
+  const id = parsePaymentId(
+    $("paymentInput").value
+  );
 
-  if(!payload){
+  if (!id) {
 
-    toast("Enter a GoldenPay payment link.");
+    toast("Invalid GoldenPay payment identifier.");
 
     return;
   }
 
-  resolveQR(payload,"link");
+  loadPayment(id,"link");
 }
 
-// ========================================
-// CONFIRM QR PAYMENT
-// ========================================
-
-function confirmPayment(){
-
-  if(!selectedPayment || paymentProcessing)return;
-
-  unlockAudio();
-
-  busy($("confirmButton"),async()=>{
-
-    const payment = selectedPayment;
-
-    const isWallet = payment.type==="wallet";
-
-    const amount = isWallet
-      ?$("customAmount").value
-      :payment.amount;
-
-    if(!validAmount(amount)){
-      throw new Error("Enter a valid amount.");
-    }
-
-    if(Number(amount)>wallet.balance){
-      throw new Error("Insufficient demo balance.");
-    }
-
-    if(!isWallet && Date.now()>=payment.expiresAt){
-      throw new Error("Payment request expired.");
-    }
-
-    paymentProcessing = true;
-
-    try{
-
-      await selectCard($("payCard").value);
-
-      let result;
-
-      if(isWallet){
-
-        result = await api(
-          "/api/wallet/transfer",
-          "POST",
-          {
-            walletId:payment.walletId,
-            amount,
-            description:$("transferNote").value.trim(),
-            method:payment.method,
-            requestId:payment.requestId,
-            confirmed:true
-          }
-        );
-
-      }else{
-
-        result = await api(
-          "/api/payment/confirm",
-          "POST",
-          {
-            paymentId:payment.id,
-            method:payment.method,
-            confirmed:true
-          }
-        );
-      }
-
-      updateWallet(result.wallet);
-
-      closePayment(true);
-
-      showSuccess(result);
-
-    }finally{
-
-      paymentProcessing = false;
-    }
-  });
-}
-
-function closePayment(force=false){
-
-  if(paymentProcessing && !force){
-
-    toast("Payment is processing.");
-
-    return;
-  }
+function closePayment() {
 
   selectedPayment = null;
 
-  $("paymentOverlay").classList.add("hidden");
+  $("paymentConfirm").classList.add("hidden");
 }
 
-// ========================================
-// TRANSACTION HISTORY
-// ========================================
+function confirmPayment() {
 
-function renderTransactions(list,items){
+  if (!selectedPayment) return;
 
-  list.replaceChildren();
+  unlockAudio();
 
-  if(!items.length){
+  const id = selectedPayment.id;
 
-    list.textContent = "No transactions found.";
+  const method = paymentMethod;
 
-    return;
-  }
+  const cardId = $("payCard").value;
 
-  items.forEach(tx=>{
+  busy($("confirmButton"), async () => {
 
-    const row = document.createElement("div");
+    if (!cardId) {
 
-    row.className = "transaction";
-    row.tabIndex = 0;
-    row.setAttribute("role","button");
-
-    const icon = document.createElement("div");
-
-    icon.className = "transaction-icon";
-
-    icon.textContent =
-      tx.type==="sent"?"↑":
-      tx.type==="received"?"↓":"+";
-
-    const info = document.createElement("div");
-
-    info.className = "transaction-info";
-
-    const title = document.createElement("strong");
-
-    title.textContent =
-      tx.type==="sent"
-        ?`Paid ${tx.recipient}`
-        :tx.type==="received"
-          ?`From ${tx.sender}`
-          :methodName(tx.method);
-
-    const date = document.createElement("div");
-
-    date.className = "muted";
-
-    date.textContent =
-      methodName(tx.method)+" · "+
-      new Date(tx.date).toLocaleDateString();
-
-    info.append(title,date);
-
-    const amount = document.createElement("strong");
-
-    amount.className =
-      tx.type==="sent"?"":"green";
-
-    amount.textContent =
-      (tx.type==="sent"?"−":"+")+money(tx.amount);
-
-    row.append(icon,info,amount);
-
-    row.onclick = ()=>openReceipt(tx.id);
-
-    row.onkeydown = event=>{
-
-      if(event.key==="Enter" || event.key===" "){
-
-        event.preventDefault();
-
-        openReceipt(tx.id);
-      }
-    };
-
-    list.appendChild(row);
-  });
-}
-
-async function loadHistory(){
-
-  const generation = ++historyGeneration;
-
-  const params = new URLSearchParams({
-    search:$("historySearch").value,
-    type:$("historyType").value,
-    method:$("historyMethod").value
-  });
-
-  try{
-
-    const data = await api(`/api/transactions?${params}`);
-
-    if(generation!==historyGeneration)return;
-
-    renderTransactions($("historyList"),data);
-
-  }catch(error){
-
-    toast(error.message);
-  }
-}
-
-$("historySearch").addEventListener("input",()=>{
-
-  clearTimeout(historyTimer);
-
-  historyTimer = setTimeout(loadHistory,350);
-});
-
-$("historyType").addEventListener("change",loadHistory);
-$("historyMethod").addEventListener("change",loadHistory);
-
-// ========================================
-// RECEIPTS
-// ========================================
-
-function receiptLine(label,value){
-
-  const row = document.createElement("div");
-  row.className = "receipt-line";
-
-  const key = document.createElement("span");
-  key.className = "muted";
-  key.textContent = label;
-
-  const text = document.createElement("span");
-  text.textContent = String(value);
-
-  row.append(key,text);
-
-  return row;
-}
-
-async function openReceipt(id){
-
-  try{
-
-    currentReceipt = await api(
-      `/api/transactions/${encodeURIComponent(id)}`
-    );
-
-    const tx = currentReceipt;
-
-    $("receiptAmount").textContent = money(tx.amount);
-
-    const details = $("receiptDetails");
-
-    details.replaceChildren();
-
-    const fields = [
-      ["Status",tx.status],
-      ["Type",tx.type],
-      ["Date",new Date(tx.date).toLocaleString()],
-      ["Reference",tx.reference],
-      ["Method",methodName(tx.method)],
-      ["Currency","DEMO USD"]
-    ];
-
-    if(tx.sender)fields.push(["Sender",tx.sender]);
-    if(tx.recipient)fields.push(["Recipient",tx.recipient]);
-    if(tx.description)fields.push(["Description",tx.description]);
-    if(tx.network)fields.push(["Network",tx.network]);
-    if(tx.cardLast4)fields.push(["Demo card ending",tx.cardLast4]);
-
-    if(tx.type==="topup"){
-      fields.push(["Real card charge","None"]);
+      throw new Error(
+        "Create or activate a demo card first."
+      );
     }
 
-    fields.forEach(([label,value])=>{
+    if (cardId !== wallet.activeCardId) {
 
-      details.appendChild(receiptLine(label,value));
-    });
+      const selected = await api(
+        "/api/cards/select",
+        "POST",
+        { cardId }
+      );
 
-    $("receiptOverlay").classList.remove("hidden");
-
-  }catch(error){
-
-    toast(error.message);
-  }
-}
-
-function closeReceipt(){
-
-  currentReceipt = null;
-
-  $("receiptOverlay").classList.add("hidden");
-}
-
-function copyReceipt(){
-
-  if(!currentReceipt)return;
-
-  const tx = currentReceipt;
-
-  copyText([
-    "GOLDENPAY SANDBOX",
-    `Amount: ${money(tx.amount)} DEMO USD`,
-    `Status: ${tx.status}`,
-    `Reference: ${tx.reference}`,
-    `Method: ${methodName(tx.method)}`,
-    `Date: ${new Date(tx.date).toLocaleString()}`,
-    `Sender: ${tx.sender || "—"}`,
-    `Recipient: ${tx.recipient || "—"}`,
-    "Fictional transaction. No monetary value."
-  ].join("\n"));
-}
-
-// ========================================
-// ANALYTICS
-// ========================================
-
-async function loadStats(){
-
-  try{
-
-    const stats = await api("/api/wallet/stats");
-
-    $("statsSent").textContent = money(stats.totalSent);
-    $("statsReceived").textContent = money(stats.totalReceived);
-    $("statsFunded").textContent = money(stats.totalFunded);
-    $("statsContactless").textContent = money(stats.contactlessFunded);
-    $("statsCount").textContent = stats.transactionCount;
-    $("statsCards").textContent = stats.activeCards;
-
-    const chart = $("dailyChart");
-
-    chart.replaceChildren();
-
-    if(!stats.daily.length){
-
-      chart.textContent = "No transaction activity yet.";
+      updateWallet(selected.wallet);
     }
-
-    const maximum = Math.max(
-      1,
-      ...stats.daily.flatMap(
-        day=>[day.sent,day.received,day.funded]
-      )
-    );
-
-    stats.daily.forEach(day=>{
-
-      const row = document.createElement("div");
-      row.className = "chart-row";
-
-      const label = document.createElement("div");
-      label.className = "muted";
-      label.textContent = day.date;
-
-      row.appendChild(label);
-
-      [
-        ["Sent",day.sent,""],
-        ["Received",day.received,"received"],
-        ["Funded",day.funded,"received"]
-      ].forEach(([name,value,style])=>{
-
-        const text = document.createElement("div");
-        text.className = "muted";
-        text.textContent = `${name}: ${money(value)}`;
-
-        const track = document.createElement("div");
-        track.className = "chart-track";
-
-        const bar = document.createElement("div");
-        bar.className = `chart-bar ${style}`;
-
-        bar.style.width =
-          `${Number(value || 0)/maximum*100}%`;
-
-        track.appendChild(bar);
-
-        row.append(text,track);
-      });
-
-      chart.appendChild(row);
-    });
-
-    const methods = $("methodStats");
-
-    methods.replaceChildren();
-
-    const entries = Object.entries(stats.methods);
-
-    if(!entries.length){
-
-      methods.textContent = "No payment methods used.";
-    }
-
-    entries.forEach(([method,count])=>{
-
-      methods.appendChild(receiptLine(
-        methodName(method),
-        `${count} transactions`
-      ));
-    });
-
-  }catch(error){
-
-    toast(error.message);
-  }
-}
-
-// ========================================
-// SOCKET.IO LIVE UPDATES
-// ========================================
-
-function connectSocket(){
-
-  if(socket)socket.disconnect();
-
-  socket = io({auth:{token}});
-
-  socket.on("connect",()=>{
-
-    $("connection").textContent =
-      "● Live connection";
-  });
-
-  socket.on("disconnect",()=>{
-
-    $("connection").textContent =
-      "Reconnecting...";
-  });
-
-  socket.on("connect_error",()=>{
-
-    $("connection").textContent =
-      "Connection unavailable";
-  });
-
-  socket.on("wallet:update",updateWallet);
-
-  socket.on("tap:waiting",data=>{
-
-    if(activeRequest?.id!==data.paymentId)return;
-
-    $("receiverMatched").classList.remove("hidden");
-
-    $("receiverPayerName").textContent =
-      `${data.payer} · ${money(data.amount)}`;
-
-    $("receiveStatus").textContent =
-      "Contactless payer ready";
-
-    $("receiveDetails").textContent =
-      "Waiting for demo payment.";
-  });
-
-  socket.on("tap:cancelled",data=>{
-
-    if(activeTap?.tapId===data.tapId){
-
-      resetTap();
-
-      toast("Contactless session ended.");
-    }
-
-    if(activeRequest?.id===data.paymentId){
-
-      resetReceiverStatus();
-    }
-  });
-
-  socket.on("tap:failed",data=>{
-
-    if(activeTap?.tapId===data.tapId){
-
-      resetTap();
-
-      toast(data.error);
-    }
-  });
-
-  socket.on("topup:cancelled",data=>{
-
-    if(activeTopup?.topupId===data.topupId){
-
-      resetTopup();
-
-      toast("Funding session ended.");
-    }
-  });
-
-  socket.on("topup:completed",data=>{
-
-    if(data.wallet)updateWallet(data.wallet);
-
-    if(activeTopup?.topupId===data.topupId){
-
-      resetTopup();
-
-      $("contactlessAmount").value = "";
-    }
-
-    showSuccess(data);
-  });
-
-  socket.on("payment:expired",data=>{
-
-    if(activeRequest?.id===data.paymentId){
-
-      resetTerminal();
-
-      toast("Payment request expired.");
-    }
-
-    if(currentPage==="receive")loadRequests();
-  });
-
-  socket.on("payment:cancelled",data=>{
-
-    if(activeRequest?.id===data.paymentId){
-
-      resetTerminal();
-    }
-  });
-
-  socket.on("payment:completed",data=>{
-
-    if(activeRequest?.id===data.paymentId){
-
-      resetTerminal();
-    }
-
-    if(activeTap?.paymentId===data.paymentId){
-
-      resetTap();
-    }
-
-    if(selectedPayment?.id===data.paymentId){
-
-      closePayment(true);
-    }
-
-    if(currentPage==="receive")loadRequests();
-
-    showSuccess(data);
-  });
-}
-
-// ========================================
-// PROFILE
-// ========================================
-
-function saveProfile(){
-
-  busy($("saveProfileButton"),async()=>{
 
     const result = await api(
-      "/api/wallet/profile",
+      "/api/payment/confirm",
       "POST",
-      {name:$("profileName").value.trim()}
+      {
+        paymentId: id,
+        confirmed: true,
+        method
+      }
     );
 
     updateWallet(result.wallet);
 
-    toast("Profile updated.");
+    closePayment();
+
+    showSuccess(result);
   });
 }
 
-// ========================================
-// AUDIO ENGINE
-// ========================================
+// ====================================
+// AUDIO AND VIBRATION
+// ====================================
 
-function unlockAudio(){
+function unlockAudio() {
 
-  try{
+  try {
 
-    const Audio = window.AudioContext ||
+    const Audio =
+      window.AudioContext ||
       window.webkitAudioContext;
 
-    if(!Audio)return;
+    if (!Audio) return;
 
-    if(!audioContext){
+    if (!audioContext) {
 
       audioContext = new Audio();
     }
 
-    if(audioContext.state==="suspended"){
+    if (audioContext.state === "suspended") {
 
-      audioContext.resume().catch(()=>{});
+      audioContext.resume().catch(() => {});
     }
 
-  }catch{}
+  } catch {}
 }
 
 document.addEventListener(
   "pointerdown",
   unlockAudio,
-  {passive:true}
+  { passive: true }
 );
 
-// ========================================
-// ORIGINAL SUCCESS CHIME
-// ========================================
+function paymentFeedback(message) {
 
-function playSuccessSound(){
+  try {
 
-  try{
+    navigator.vibrate?.([100,70,180]);
 
-    if(!audioContext ||
-      audioContext.state!=="running")return;
+  } catch {}
 
-    const notes = [
-      {frequency:523.25,time:0},
-      {frequency:659.25,time:.14},
-      {frequency:783.99,time:.28},
-      {frequency:1046.50,time:.44}
-    ];
+  try {
 
-    const base = audioContext.currentTime;
+    if (audioContext?.state === "running") {
 
-    notes.forEach(note=>{
+      [660,880,1100].forEach(
+        (frequency,index) => {
 
-      const oscillator =
-        audioContext.createOscillator();
+          const oscillator =
+            audioContext.createOscillator();
 
-      const gain =
-        audioContext.createGain();
+          const gain =
+            audioContext.createGain();
 
-      const start = base+note.time;
+          const start =
+            audioContext.currentTime +
+            index * .12;
 
-      oscillator.type = "sine";
+          oscillator.frequency.value =
+            frequency;
 
-      oscillator.frequency.value =
-        note.frequency;
+          oscillator.type = "sine";
 
-      gain.gain.setValueAtTime(.001,start);
+          gain.gain.setValueAtTime(
+            .001,
+            start
+          );
 
-      gain.gain.exponentialRampToValueAtTime(
-        .18,start+.025
+          gain.gain.exponentialRampToValueAtTime(
+            .15,
+            start + .02
+          );
+
+          gain.gain.exponentialRampToValueAtTime(
+            .001,
+            start + .23
+          );
+
+          oscillator.connect(gain);
+
+          gain.connect(audioContext.destination);
+
+          oscillator.start(start);
+
+          oscillator.stop(start + .24);
+        }
       );
-
-      gain.gain.exponentialRampToValueAtTime(
-        .001,start+.55
-      );
-
-      oscillator.connect(gain);
-
-      gain.connect(audioContext.destination);
-
-      oscillator.start(start);
-      oscillator.stop(start+.57);
-    });
-
-  }catch{}
-}
-
-// ========================================
-// SOUND AND VIBRATION
-// ========================================
-
-function paymentFeedback(){
-
-  try{
-
-    if("vibrate" in navigator){
-
-      navigator.vibrate(2000);
     }
 
-  }catch{}
+  } catch {}
 
-  playSuccessSound();
+  if ("speechSynthesis" in window) {
+
+    setTimeout(() => {
+
+      try {
+
+        const voice =
+          new SpeechSynthesisUtterance(message);
+
+        voice.lang = "en-US";
+
+        voice.rate = .95;
+
+        speechSynthesis.speak(voice);
+
+      } catch {}
+
+    },400);
+  }
 }
 
-function testFeedback(){
+// ====================================
+// PAYMENT APPROVAL
+// ====================================
 
-  unlockAudio();
+function showSuccess(data) {
 
-  paymentFeedback();
+  const id =
+    data.paymentId ||
+    data.receipt?.id;
 
-  toast("Testing success feedback.");
-}
+  if (id && completed.has(id)) return;
 
-// ========================================
-// GREEN SUCCESS SCREEN
-// ========================================
+  if (id) {
 
-function showSuccess(data){
+    completed.add(id);
+  }
 
-  const id = data.paymentId || data.receipt?.id;
-
-  if(id && completed.has(id))return;
-
-  if(id)completed.add(id);
-
-  closeScanner();
-  closePersonalQR();
-  closePayment(true);
-  closeReceipt();
-
-  const isTopup = data.role==="topup";
-
-  const isReceived = data.role==="merchant";
+  const message =
+    data.role === "topup"
+      ? "Money added"
+      : data.role === "merchant"
+        ? "Payment received"
+        : "Payment approved";
 
   $("successTitle").textContent =
-    isTopup
-      ?"Top-up successful"
-      :isReceived
-        ?"Payment received"
-        :"Payment approved";
+    message;
 
   $("successAmount").textContent =
-    (isTopup || isReceived?"+":"")+money(data.amount);
-
-  $("successMessage").textContent =
-    isTopup
-      ?"Fictional funds added to your wallet"
-      :"Successful fictional transaction";
+    money(data.amount);
 
   $("successReference").textContent =
-    `Reference: ${String(data.reference || "").slice(0,12)}`;
+    `Reference: ${String(
+      data.reference || ""
+    ).slice(0,12)}`;
 
-  $("successOverlay").classList.remove("hidden");
+  $("successOverlay")
+    .classList.remove("hidden");
 
-  paymentFeedback();
+  paymentFeedback(
+    data.role === "payer"
+      ? "Demo payment successful"
+      : message
+  );
 }
 
-function closeSuccess(){
+function closeSuccess() {
 
   $("successOverlay").classList.add("hidden");
 
   showPage("home");
 }
 
-// ========================================
-// BACKGROUND CLEANUP
-// ========================================
+function testFeedback() {
 
-document.addEventListener("visibilitychange",()=>{
+  unlockAudio();
 
-  if(document.hidden){
+  paymentFeedback("Demo payment successful");
 
-    closeScanner();
-    stopNFC();
-    stopTopupScanner();
+  toast("Testing confirmation feedback.");
+}
 
-    if(activeTap && !tapProcessing){
+// ====================================
+// SIGN OUT
+// ====================================
 
-      cancelTap(true);
-    }
+async function logout() {
 
-    if(activeTopup && !topupProcessing){
+  if (!confirm(
+    "Sign out of this temporary demo wallet?"
+  )) return;
 
-      cancelTopup(true);
-    }
-  }
-});
+  if (tapProcessing) {
 
-window.addEventListener("pagehide",()=>{
-
-  stopCamera();
-  stopNFC();
-  stopTopupScanner();
-});
-
-// ========================================
-// LOGOUT
-// ========================================
-
-async function logout(){
-
-  if(!confirm("Sign out of this demo wallet?"))return;
-
-  if(paymentProcessing || tapProcessing ||
-    topupProcessing){
-
-    toast("Wait for the current transaction.");
+    toast("Wait for the payment to finish.");
 
     return;
   }
 
-  if(activeTap)await cancelTap(true);
+  if (tapPair) {
 
-  if(activeTopup)await cancelTopup(true);
+    await cancelTap(true);
+  }
 
-  if(activeRequest){
+  if (activeRequest) {
 
-    try{
+    try {
 
       await api(
         "/api/payment/cancel",
         "POST",
-        {paymentId:activeRequest.id}
+        {
+          paymentId: activeRequest.id
+        }
       );
 
-    }catch{}
+    } catch {}
   }
-
-  try{
-
-    await api("/api/logout","POST");
-
-  }catch{}
 
   socket?.disconnect();
 
-  closeScanner();
   stopNFC();
-  stopTopupScanner();
 
   clearInterval(countdownTimer);
-  clearInterval(tapTimer);
-  clearInterval(topupTimer);
+
+  clearInterval(pairTimer);
 
   localStorage.removeItem("goldenpay_token");
 
@@ -4190,28 +3067,28 @@ async function logout(){
   location.href = "/";
 }
 
-// ========================================
-// INITIALIZATION
-// ========================================
+// ====================================
+// INITIALIZE
+// ====================================
 
-async function initialize(){
+async function initialize() {
 
-  if(!token){
+  if (!token) {
 
     $("registration").classList.remove("hidden");
 
     return;
   }
 
-  try{
+  try {
 
     const data = await api("/api/wallet");
 
     enterWallet(data);
 
-  }catch(error){
+  } catch (error) {
 
-    if(error.status===401){
+    if (error.status === 401) {
 
       localStorage.removeItem("goldenpay_token");
 
@@ -4221,7 +3098,7 @@ async function initialize(){
 
       $("registration").classList.remove("hidden");
 
-    }else{
+    } else {
 
       toast("Server unavailable. Refresh to retry.");
     }
