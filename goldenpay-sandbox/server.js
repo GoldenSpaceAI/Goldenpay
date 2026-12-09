@@ -1,3 +1,4 @@
+syntax ok
 
 const express = require("express");
 const http = require("http");
@@ -13,7 +14,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.set("trust proxy", 1);
-app.use(express.json({ limit: "10kb" }));
+app.use(express.json({ limit: "3mb" }));
 
 app.use(helmet({
   contentSecurityPolicy: {
