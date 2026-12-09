@@ -1,4 +1,4 @@
-{ syntax: 'ok', bytes: 63102 }
+{ syntax: 'ok', slow: true }
 
 <!DOCTYPE html>
 <html lang="en">
@@ -3129,7 +3129,7 @@ initialize();
  <p class="gs-muted">Experimental local transfer. Pairing is not encryption. Microphone access is requested only when you press Allow microphone.</p></div>
 </section>
 <script>
-(()=>{const $=id=>document.getElementById(id),F=[1200,1800,2400,3000],SYMLEN=.05,PRE=Array.from({length:32},(_,i)=>i%4),state={mode:'send',stop:null,stream:null,audio:null,rx:null,received:null};
+(()=>{const $=id=>document.getElementById(id),F=[1200,1800,2400,3000],SYMLEN=.12,PRE=Array.from({length:16},(_,i)=>i%4),REPEAT=1,state={mode:'send',stop:null,stream:null,audio:null,rx:null,received:null};
 function code(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000).padStart(3,'0')}
 function gsOpen(){ $('goldenoSend').classList.remove('hidden'); if($('gsReceiveCode').textContent==='---')$('gsReceiveCode').textContent=code() }
 function gsClose(){stop();$('goldenoSend').classList.add('hidden')}
