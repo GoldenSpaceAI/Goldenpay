@@ -42,6 +42,7 @@ const wallets = new Map();
 const sessions = new Map();
 const payments = new Map();
 const tapPairs = new Map();
+const goldenoTransfers = new Map();
 
 const uuid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -1126,6 +1127,31 @@ app.get("/health", (req, res) => {
 // ================================
 // FRONTEND
 // ================================
+
+// GoldenoSend network relay. Audio is presentation only; the message
+// travels through this authenticated HTTPS service and is delivered once.
+app.post("/api/goldenosend/send", (req, res) => {
+  const code = String(req.body.code || "").replace(/\D/g, "").slice(0, 3);
+  const payload = req.body.payload;
+  if (!/^\d{3}$/.test(code) || typeof payload !== "object" ||
+      typeof payload.type !== "string" || typeof payload.data !== "string") {
+    return fail(res, "Invalid GoldenoSend transfer.", 400);
+  }
+  if (payload.data.length > 2000000) {
+    return fail(res, "Transfer is too large.", 413);
+  }
+  goldenoTransfers.set(code, { payload, createdAt: Date.now(), claimed: false });
+  res.json({ success: true, status: "delivered-to-server" });
+});
+
+app.get("/api/goldenosend/receive/:code", (req, res) => {
+  const code = String(req.params.code || "");
+  const transfer = goldenoTransfers.get(code);
+  if (!transfer || transfer.claimed) return res.json({ ready: false });
+  transfer.claimed = true;
+  res.json({ ready: true, payload: transfer.payload });
+  setTimeout(() => goldenoTransfers.delete(code), 1000).unref();
+});
 
 app.get("/", (req, res) => {
   res.sendFile(
